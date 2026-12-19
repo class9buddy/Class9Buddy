@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3730a3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Class 9 Buddy">
+    <title>Class 9 Buddy - AI Study App</title>
+    <meta name="claude:search" content="Class 9 Buddy is a study app for Class 9 students following CBSE (NCERT) or Telangana (SCERT) syllabi. Pick a subject and chapter to get color-coded notes, diagrams, a quiz, a doubt chat and a voice reader. Looks like a mobile study app with an animated launch screen.">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .prose-custom p { margin-bottom: 0.75rem; line-height: 1.75; color: #334155; }
+        .prose-custom ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .prose-custom ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .prose-custom li { margin-bottom: 0.5rem; line-height: 1.7; color: #334155; }
+        .prose-custom strong { color: #0f172a; font-weight: 700; }
+        .prose-custom code { background-color: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 0.375rem; font-size: 0.875em; color: #4f46e5; }
+        .prose-custom blockquote { border-left: 4px solid #6366f1; background-color: #eef2ff; padding: 0.75rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin: 0.75rem 0; color: #312e81; }
+
+        /* Color-Coded Study Highlights */
+        .hl-main {
+            background: linear-gradient(120deg, #fef08a 0%, #fde047 100%);
+            color: #713f12;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.375rem;
+            border-bottom: 2px solid #eab308;
+        }
+        .hl-def {
+            background-color: #e0e7ff;
+            color: #312e81;
+            font-weight: 600;
+            padding: 0.1rem 0.42rem;
+            border-radius: 0.375rem;
+            border-left: 3px solid #4f46e5;
+        }
+        .hl-gloss {
+            background-color: #d1fae5;
+            color: #064e3b;
+            font-weight: 700;
+            padding: 0.1rem 0.42rem;
+            border-radius: 0.375rem;
+            border: 1px solid #6ee7b7;
+        }
+
+        /* Native App Splash Screen & Smooth Animations */
+        @keyframes splashLogoPop {
+            0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
+            65% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes splashFadeUp {
+            0% { transform: translateY(16px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes splashProgressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes appViewSlideIn {
+            0% { opacity: 0; transform: translateY(14px) scale(0.99); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-splash-logo { animation: splashLogoPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .animate-splash-text { animation: splashFadeUp 0.55s ease-out 0.2s both; }
+        .animate-splash-bar { animation: splashProgressFill 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards; }
+        .app-card-enter { animation: appViewSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .app-tap:active { transform: scale(0.96); }
+
+        /* ===== App launch animation + native feel ===== */
+        html { scroll-behavior: smooth; }
+        body { overflow-x: clip; }
+        button, .app-tap, select { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+        .app-tap { transition: transform 0.12s ease; }
+        header.sticky { padding-top: env(safe-area-inset-top, 0px); }
+        body { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+
+        @keyframes ringPulse { 0% { transform: scale(0.7); opacity: 0.55; } 100% { transform: scale(2.1); opacity: 0; } }
+        @keyframes orbitSpin { to { transform: rotate(360deg); } }
+        @keyframes orbitCounter { to { transform: rotate(-360deg); } }
+        @keyframes wordRise { 0% { transform: translateY(22px); opacity: 0; filter: blur(6px); } 100% { transform: translateY(0); opacity: 1; filter: blur(0); } }
+        @keyframes splashExit { 0% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.18); filter: blur(8px); } }
+        @keyframes headerDrop { 0% { transform: translateY(-100%); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        @keyframes cardRise { 0% { transform: translateY(34px) scale(0.97); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+        @keyframes navRise { 0% { transform: translate(-50%, 120%); opacity: 0; } 100% { transform: translate(-50%, 0); opacity: 1; } }
+        @keyframes iconFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .splash-ring { position: absolute; width: 5rem; height: 5rem; border-radius: 9999px; border: 2px solid rgba(255,255,255,0.45); animation: ringPulse 2s ease-out infinite; }
+        .splash-orbit { position: absolute; width: 11rem; height: 11rem; animation: orbitSpin 7s linear infinite; }
+        .splash-orbit > span { position: absolute; width: 2.1rem; height: 2.1rem; border-radius: 9999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: #fde68a; animation: orbitCounter 7s linear infinite; }
+        .splash-word { display: inline-block; opacity: 0; animation: wordRise 0.6s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .splash-exit { animation: splashExit 0.55s cubic-bezier(0.4,0,0.2,1) forwards; pointer-events: none; }
+
+        body:not(.app-entered) header.sticky,
+        body:not(.app-entered) #appMainWorkspace { opacity: 0; }
+        body.app-entered header.sticky { animation: headerDrop 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+        body.app-entered #appMainWorkspace { opacity: 1; }
+        body.app-entered #appMainWorkspace > section { animation: cardRise 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+        body.app-entered #appMainWorkspace > section:nth-child(2) { animation-delay: 0.12s; }
+        body.app-entered #appMainWorkspace > section:nth-child(3) { animation-delay: 0.2s; }
+        body.app-entered nav.fixed { animation: navRise 0.6s cubic-bezier(0.22,1,0.36,1) 0.25s both; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .splash-ring, .splash-orbit, .splash-orbit > span { animation: none; }
+            body.app-entered header.sticky, body.app-entered #appMainWorkspace > section { animation: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100/80 pb-24 sm:pb-20">
+
+    <!-- App Opening Splash Animation Overlay -->
+    <div id="appSplashScreen" title="Tap to skip" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-700 via-indigo-800 to-violet-900 flex flex-col items-center justify-center text-white px-6 cursor-pointer overflow-hidden">
+        <div class="relative w-44 h-44 flex items-center justify-center mb-6">
+            <span class="splash-ring"></span>
+            <span class="splash-ring" style="animation-delay:0.7s"></span>
+            <div class="splash-orbit">
+                <span style="top:-1rem;left:calc(50% - 1.05rem)"><i class="fa-solid fa-flask"></i></span>
+                <span style="right:-1rem;top:calc(50% - 1.05rem)"><i class="fa-solid fa-calculator"></i></span>
+                <span style="bottom:-1rem;left:calc(50% - 1.05rem)"><i class="fa-solid fa-earth-asia"></i></span>
+                <span style="left:-1rem;top:calc(50% - 1.05rem)"><i class="fa-solid fa-book-open"></i></span>
+            </div>
+            <div class="animate-splash-logo w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-2xl">
+                <i class="fa-solid fa-graduation-cap text-4xl text-amber-300" style="animation: iconFloat 2s ease-in-out infinite"></i>
+            </div>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-center">
+            <span class="splash-word" style="animation-delay:0.35s">Class</span>
+            <span class="splash-word" style="animation-delay:0.5s">9</span>
+            <span class="splash-word text-amber-300" style="animation-delay:0.65s">Buddy</span>
+        </h1>
+        <p class="splash-word text-xs sm:text-sm text-indigo-200 font-medium mt-1.5" style="animation-delay:0.9s">Your Smart CBSE &amp; Telangana Study App 🚀</p>
+        <div class="splash-word w-48 h-1.5 bg-white/20 rounded-full overflow-hidden mt-7" style="animation-delay:1s">
+            <div class="animate-splash-bar h-full bg-gradient-to-r from-amber-300 to-emerald-300 rounded-full" style="animation-duration:1.5s;animation-delay:0.9s"></div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-base"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Class 9 Buddy</h1>
+                    <p class="text-[11px] text-slate-500 font-medium">CBSE (NCERT) & Telangana (SCERT)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="toggleApiKeyBtn" type="button" class="app-tap px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="apiKeyStatusBadge">Optional: Gemini API Key</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Optional Collapsible Gemini API Key Bar -->
+        <div id="apiKeyDrawer" class="hidden bg-indigo-950 text-white px-4 py-3 border-t border-indigo-800">
+            <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="text-xs text-indigo-200">
+                    <strong class="text-white">Optional Live Gemini AI + Neural Voice:</strong> Paste <b>any</b> Gemini API key key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="underline text-amber-300 font-semibold">Google AI Studio</a>, or leave blank to use built-in mode!
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="password" id="geminiApiKeyInput" placeholder="Paste any Gemini API key" class="px-3 py-1.5 rounded-xl bg-indigo-900/80 border border-indigo-700 text-xs text-white placeholder-indigo-400 outline-none focus:ring-2 focus:ring-amber-400 w-48 sm:w-60">
+                    <button id="saveApiKeyBtn" type="button" class="app-tap px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer">
+                        Save
+                    </button>
+                    <button id="clearApiKeyBtn" type="button" class="app-tap px-2.5 py-1.5 rounded-xl bg-indigo-800 hover:bg-indigo-700 text-indigo-200 font-semibold text-xs cursor-pointer">
+                        Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification -->
+    <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[90%]">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+            <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-400"></i>
+            <p id="toastMessage" class="text-xs sm:text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- Main Study Workspace -->
+    <main id="appMainWorkspace" class="flex-grow max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 transition-opacity duration-300">
+
+        <!-- Step 1 & 2: Board, Subject & Chapter Selection -->
+        <section id="studyHubSection" class="app-card-enter bg-white rounded-3xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900">What are we studying today, bro? 📚</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tap any chapter below for color-coded notes, highlights & smooth AI voice.</p>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl border border-slate-200 self-start">
+                    <button type="button" data-board="CBSE (NCERT)" class="board-btn app-tap px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer">
+                        CBSE (NCERT)
+                    </button>
+                    <button type="button" data-board="Telangana State Board (SCERT)" class="board-btn app-tap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        Telangana (SCERT)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subject Pills -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Select Subject</label>
+                <div id="subjectPills" class="flex flex-wrap gap-2">
+                    <button type="button" data-subject="Science" class="subject-btn app-tap active px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 bg-indigo-600 text-white border-indigo-600 shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-flask"></i> Science
+                    </button>
+                    <button type="button" data-subject="Mathematics" class="subject-btn app-tap px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-calculator"></i> Maths
+                    </button>
+                    <button type="button" data-subject="Social Science" class="subject-btn app-tap px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-earth-asia"></i> Social Science
+                    </button>
+                    <button type="button" data-subject="English" class="subject-btn app-tap px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-book-open"></i> English
+                    </button>
+                    <button type="button" data-subject="Hindi" class="subject-btn app-tap px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-language"></i> Hindi
+                    </button>
+                    <button type="button" data-subject="Other" class="subject-btn app-tap px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold border transition-all flex items-center gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <i class="fa-solid fa-pen-nib"></i> Telugu / Other
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Subject Input -->
+            <div id="customSubjectContainer" class="hidden mb-4">
+                <label for="customSubjectInput" class="block text-xs font-semibold text-slate-600 mb-1">Enter Subject Name (e.g., Telugu, Sanskrit, IT, AI)</label>
+                <input type="text" id="customSubjectInput" placeholder="Type subject name..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+            </div>
+
+            <!-- Chapter Input + Section Selector -->
+            <div class="space-y-3">
+                <label for="chapterInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Choose Unit / Chapter & Reading Section</label>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                    <div class="relative md:col-span-6">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="chapterInput" placeholder="Tap a unit/chapter below or type..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50 focus:bg-white">
+                    </div>
+                    <div class="relative md:col-span-3">
+                        <select id="readingSectionSelect" aria-label="Select Reading Section" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50 focus:bg-white font-medium text-slate-700 cursor-pointer">
+                            <option value="Full Unit / Complete Chapter">📖 Full Unit / Chapter</option>
+                            <option value="A-Reading (Main Lesson)">🅰️ A-Reading (Main Lesson)</option>
+                            <option value="B-Reading (Poem / Second Reading)">🅱️ B-Reading (Poem / 2nd)</option>
+                            <option value="C-Reading (Extensive Reading)">©️ C-Reading (Extensive)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <button id="explainBtn" type="button" class="app-tap w-full px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Explain Section</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Sub-Readings Bar -->
+                <div id="unitReadingsBar" class="hidden bg-indigo-50/70 rounded-2xl p-2.5 border border-indigo-200 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-reader text-indigo-600"></i> Quick Select Reading:
+                    </span>
+                    <div id="unitReadingsButtons" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Syllabus Chips -->
+                <div class="pt-1 bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="syllabusHeading" class="text-xs font-bold uppercase tracking-wider text-indigo-700">Class 9 Syllabus:</span>
+                        <span class="text-[11px] text-slate-500">Tap any chapter</span>
+                    </div>
+                    <div id="chapterSuggestions" class="space-y-3 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loadingSection" class="hidden">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-chalkboard-user text-xl animate-bounce"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base" id="loadingTitle">Preparing your Class 9 lesson...</h3>
+                    <p class="text-xs text-slate-500">Highlighting main points, definitions, glossary & quiz...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Generated Lesson Section -->
+        <section id="lessonContainer" class="hidden app-card-enter space-y-5">
+
+            <!-- Lesson Header Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 rounded-3xl p-5 text-white shadow-md space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-0.5 rounded-full bg-white/15 text-xs font-semibold mb-1.5">
+                            <span id="badgeSubject">Science</span> • <span id="badgeBoard">Class 9 CBSE (NCERT)</span> • <span id="badgeSection" class="text-amber-200">Full Unit / Chapter</span>
+                        </div>
+                        <h2 id="lessonHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">Chapter Title</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="toggleReaderBtn" type="button" class="app-tap px-3.5 py-1.5 rounded-xl bg-emerald-400/25 hover:bg-emerald-400/35 border border-emerald-200/50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-headphones"></i> Gemini Voice Reader
+                        </button>
+                        <button id="fixErrorBtn" type="button" class="app-tap px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-200/40 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-wrench"></i> Fix Lesson
+                        </button>
+                        <button id="copyNotesBtn" type="button" class="app-tap px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i> Copy Notes
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Color Highlight Legend -->
+                <div class="pt-2 border-t border-white/15 flex flex-wrap items-center gap-2 text-[11px]">
+                    <span class="font-semibold text-indigo-100 mr-1">Highlight Guide:</span>
+                    <span class="px-2 py-0.5 rounded bg-yellow-300 text-amber-950 font-bold">Main Points</span>
+                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-950 font-semibold border-l-2 border-indigo-500">Key Definitions</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-950 font-bold">Glossary / Formulas</span>
+                </div>
+            </div>
+
+            <!-- Gemini-Style AI Voice Reader Bar -->
+            <div id="aiReaderBar" class="hidden bg-slate-900 text-white rounded-3xl p-4 shadow-md border border-slate-700">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="readerPulseBadge" class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-wave-square text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Gemini Natural Voice Reader</div>
+                            <div id="readerStatusText" class="text-xs sm:text-sm font-medium text-slate-200">Tap Play for smooth conversational reading</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="readerVoiceSelect" aria-label="Voice Persona" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-medium text-emerald-300 cursor-pointer">
+                            <option value="Aoede">✨ Gemini Aoede (Warm Buddy)</option>
+                            <option value="Zephyr">🌟 Gemini Zephyr (Bright & Clear)</option>
+                            <option value="Puck">⚡ Gemini Puck (Upbeat Energy)</option>
+                            <option value="Kore">🎓 Gemini Kore (Calm Tutor)</option>
+                        </select>
+                        <select id="readerDeviceVoice" aria-label="Phone voice" class="max-w-[11rem] px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-medium text-amber-300 cursor-pointer">
+                            <option value="auto">🎙️ Best phone voice (auto)</option>
+                        </select>
+                        <select id="readerPartSelect" aria-label="Choose section" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-medium text-white cursor-pointer">
+                            <option value="all">🎧 Full Lesson</option>
+                            <option value="bigPicture">💡 1. Big Picture</option>
+                            <option value="coreConcepts">📚 2. Core Concepts</option>
+                            <option value="mustKnow">📝 3. Formulas / Glossary</option>
+                            <option value="examTraps">⚠️ 4. Exam Traps</option>
+                        </select>
+                        <select id="readerRateSelect" aria-label="Speed" class="px-2 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-medium text-slate-200 cursor-pointer">
+                            <option value="0.9">0.9x</option>
+                            <option value="1" selected>1.0x</option>
+                            <option value="1.15">1.15x</option>
+                        </select>
+                        <button id="readerPlayPauseBtn" type="button" class="app-tap px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i id="readerPlayIcon" class="fa-solid fa-play"></i>
+                            <span id="readerPlayLabel">Play</span>
+                        </button>
+                        <button id="readerStopBtn" type="button" class="app-tap px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-stop"></i> Stop
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inline Quick Correction Drawer -->
+            <div id="fixErrorDrawer" class="hidden bg-amber-50 border border-amber-300 rounded-3xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold text-amber-950">Want to focus on a specific topic or fix something?</span>
+                    <button id="closeFixDrawerBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark"></i> Close</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="correctionNoteInput" placeholder="e.g., 'Add numericals on acceleration' or 'Focus on 2009 Kurnool flood'..." class="flex-grow px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm outline-none">
+                    <button id="applyCorrectionBtn" type="button" class="app-tap px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm cursor-pointer">
+                        Update Lesson
+                    </button>
+                </div>
+            </div>
+
+            <!-- 1. The Big Picture -->
+            <div class="bg-white rounded-3xl border border-amber-200 shadow-sm overflow-hidden">
+                <div class="bg-amber-50/80 px-5 py-3 border-b border-amber-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-lightbulb"></i></div>
+                        <h3 class="font-bold text-amber-950 text-base">1. The Big Picture (Main Points Highlighted)</h3>
+                    </div>
+                    <button type="button" data-speak-part="bigPicture" class="section-speak-btn app-tap text-xs font-semibold px-2.5 py-1 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-volume-high text-amber-600"></i> Listen
+                    </button>
+                </div>
+                <div id="bigPictureContent" class="p-5 prose-custom text-sm sm:text-base"></div>
+            </div>
+
+            <!-- 2. Core Concepts -->
+            <div class="bg-white rounded-3xl border border-indigo-200 shadow-sm overflow-hidden">
+                <div class="bg-indigo-50/80 px-5 py-3 border-b border-indigo-100 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-layer-group"></i></div>
+                        <h3 class="font-bold text-indigo-950 text-base">2. Core Concepts & Highlighted Definitions</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-speak-part="coreConcepts" class="section-speak-btn app-tap text-xs font-semibold px-2.5 py-1 rounded-xl bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-200 flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-volume-high text-indigo-600"></i> Listen
+                        </button>
+                        <button id="eli10Btn" type="button" class="app-tap text-xs font-semibold px-3 py-1 rounded-xl bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50 flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-child-reaching"></i> Explain Even Simpler!
+                        </button>
+                    </div>
+                </div>
+                <div id="coreConceptsContent" class="p-5 prose-custom text-sm sm:text-base"></div>
+                <div id="eli10Drawer" class="hidden border-t border-indigo-100 bg-indigo-50/40 p-5">
+                    <div class="text-indigo-800 font-bold text-xs mb-1.5"><i class="fa-solid fa-ice-cream text-pink-500"></i> Super-Simple Desi Analogy Version:</div>
+                    <div id="eli10Content" class="prose-custom text-sm"></div>
+                </div>
+            </div>
+
+            <!-- 2.5. Visual Concept Maps -->
+            <div class="bg-white rounded-3xl border border-sky-200 shadow-sm overflow-hidden">
+                <div class="bg-sky-50/80 px-5 py-3 border-b border-sky-100 flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-diagram-project"></i></div>
+                    <h3 class="font-bold text-sky-950 text-base">Exam-Ready Concept Maps</h3>
+                </div>
+                <div class="p-5">
+                    <div id="diagramsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- 3. Formulas / Glossary & 4. Exam Traps -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-emerald-50/80 px-5 py-3 border-b border-emerald-100 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-bookmark"></i></div>
+                            <div>
+                                <h3 class="font-bold text-emerald-950 text-base" id="mustKnowHeading">3. Key Definitions, Formulas & Glossary</h3>
+                                <p class="text-[11px] text-emerald-700" id="mustKnowSubheading">Color-coded terms, meanings & examples</p>
+                            </div>
+                        </div>
+                        <button type="button" data-speak-part="mustKnow" class="section-speak-btn app-tap text-xs font-semibold px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 flex items-center gap-1.5 cursor-pointer flex-shrink-0">
+                            <i class="fa-solid fa-volume-high text-emerald-600"></i> Listen
+                        </button>
+                    </div>
+                    <div id="mustKnowContent" class="p-5 prose-custom text-sm flex-grow"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-rose-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-rose-50/80 px-5 py-3 border-b border-rose-100 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <h3 class="font-bold text-rose-950 text-base">4. Common Exam Traps to Avoid</h3>
+                        </div>
+                        <button type="button" data-speak-part="examTraps" class="section-speak-btn app-tap text-xs font-semibold px-2.5 py-1 rounded-xl bg-white hover:bg-rose-100 text-rose-900 border border-rose-200 flex items-center gap-1.5 cursor-pointer flex-shrink-0">
+                            <i class="fa-solid fa-volume-high text-rose-600"></i> Listen
+                        </button>
+                    </div>
+                    <div id="examTrapsContent" class="p-5 prose-custom text-sm flex-grow"></div>
+                </div>
+            </div>
+
+            <!-- 5. Quick 3-Question Check -->
+            <div class="bg-white rounded-3xl border-2 border-violet-200 shadow-md overflow-hidden">
+                <div class="bg-gradient-to-r from-violet-600 to-purple-600 px-5 py-3.5 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center text-xs"><i class="fa-solid fa-clipboard-question"></i></div>
+                        <div>
+                            <h3 class="font-bold text-base">5. Quick 3-Question Check</h3>
+                            <p class="text-xs text-violet-100">Test yourself before checking model solutions</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <div id="quizQuestionsContainer" class="space-y-4"></div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-100">
+                        <button id="checkAnswersBtn" type="button" class="app-tap px-4 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-check-double"></i> Check My Answers
+                        </button>
+                        <button id="revealSolutionsBtn" type="button" class="app-tap px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-eye"></i> Reveal Model Solutions
+                        </button>
+                    </div>
+                    <div id="aiFeedbackBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+                        <div class="font-bold text-emerald-900 text-xs mb-1.5">Tutor's Review:</div>
+                        <div id="aiFeedbackContent" class="prose-custom text-sm"></div>
+                    </div>
+                    <div id="modelSolutionsBox" class="hidden rounded-2xl bg-violet-50 border border-violet-200 p-4">
+                        <div class="font-bold text-violet-950 text-xs mb-1.5">Official Model Solutions:</div>
+                        <div id="modelSolutionsContent" class="prose-custom text-sm"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Ask a Doubt Section -->
+        <section id="doubtSection" class="app-card-enter bg-white rounded-3xl border-2 border-teal-200/90 shadow-md overflow-hidden">
+            <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-5 py-3.5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-2xl bg-white/20 flex items-center justify-center text-sm"><i class="fa-solid fa-comments"></i></div>
+                    <div>
+                        <h3 class="font-bold text-base">Ask a Doubt (24/7 Study Buddy)</h3>
+                        <p class="text-xs text-teal-100">Chat or ask any formula, word meaning, or exam question!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold cursor-pointer select-none">
+                        <input id="autoSpeakDoubtToggle" type="checkbox" class="accent-amber-300 rounded cursor-pointer">
+                        <span>🔊 Auto-Speak Replies</span>
+                    </label>
+                    <span id="doubtContextBadge" class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">
+                        Context: Class 9
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-semibold text-slate-500 mr-1">Try asking:</span>
+                    <button type="button" class="quick-doubt-chip app-tap text-xs px-2.5 py-1 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium cursor-pointer">
+                        Give me 2 extra exam questions from this chapter
+                    </button>
+                    <button type="button" class="quick-doubt-chip app-tap text-xs px-2.5 py-1 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium cursor-pointer">
+                        Explain the hardest concept with an Indian example
+                    </button>
+                    <button type="button" class="quick-doubt-chip app-tap text-xs px-2.5 py-1 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-medium cursor-pointer">
+                        Give me a 2-minute quick revision summary
+                    </button>
+                </div>
+
+                <div id="doubtHistoryContainer" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                    <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-sm text-slate-600 flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xs flex-shrink-0 mt-0.5"><i class="fa-solid fa-robot"></i></div>
+                        <div>
+                            <p class="font-semibold text-slate-800 text-xs sm:text-sm">Hey bro! 👋 What's on your mind?</p>
+                            <p class="text-xs text-slate-600 mt-0.5">Say hi or ask any Class 9 doubt below—tap <strong>Listen</strong> on any reply to hear it out loud!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+                    <input type="text" id="doubtInput" placeholder="Say hi or type your doubt here..." class="flex-grow px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none text-sm bg-slate-50 focus:bg-white">
+                    <div class="flex gap-2">
+                        <button id="askDoubtBtn" type="button" class="app-tap flex-grow sm:flex-initial px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i><span>Ask Buddy</span>
+                        </button>
+                        <button id="clearDoubtsBtn" type="button" title="Clear chat" class="app-tap px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Native App Floating Bottom Navigation Bar -->
+    <nav aria-label="App Navigation" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md bg-slate-900/95 backdrop-blur-lg text-white rounded-2xl shadow-2xl border border-slate-700/80 px-2 py-1.5 flex items-center justify-around">
+        <button type="button" data-nav-target="studyHubSection" class="app-nav-btn app-tap flex-1 py-1.5 px-2 rounded-xl flex flex-col items-center gap-0.5 text-amber-300 bg-white/10 font-bold text-[11px] transition-all cursor-pointer">
+            <i class="fa-solid fa-compass text-sm"></i>
+            <span>Chapters</span>
+        </button>
+        <button type="button" data-nav-target="lessonContainer" class="app-nav-btn app-tap flex-1 py-1.5 px-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-300 hover:text-white font-semibold text-[11px] transition-all cursor-pointer">
+            <i class="fa-solid fa-book-open-reader text-sm"></i>
+            <span>Lesson</span>
+        </button>
+        <button type="button" data-nav-target="doubtSection" class="app-nav-btn app-tap flex-1 py-1.5 px-2 rounded-xl flex flex-col items-center gap-0.5 text-slate-300 hover:text-white font-semibold text-[11px] transition-all cursor-pointer">
+            <i class="fa-solid fa-comments text-sm"></i>
+            <span>Ask Doubt</span>
+        </button>
+    </nav>
+
+    <script>
+        // Safety net: runs separately so the splash always closes, even if the main script has an error
+        (function(){
+            function hide(){document.body.classList.add("app-entered");var s=document.getElementById("appSplashScreen");if(s){s.style.pointerEvents="none";s.style.display="none";}}
+            window.addEventListener("load",function(){setTimeout(hide,4000);});
+            setTimeout(hide,5000);
+            window.addEventListener("error",hide);
+        })();
+    </script>
+    <script>
+        // Optional: Paste your Gemini API key directly between the quotes below so visitors don't need to enter one:
+        const DEFAULT_NETLIFY_API_KEY = "";
+
+        // Foolproof Opening App Splash Controller (Never gets stuck)
+        let _splashDismissed = false;
+        function dismissSplashScreen() {
+            if (_splashDismissed) return;
+            _splashDismissed = true;
+            const splash = document.getElementById("appSplashScreen");
+            const workspace = document.getElementById("appMainWorkspace");
+            if (workspace) {
+                workspace.classList.remove("opacity-0");
+                workspace.style.opacity = "1";
+            }
+            document.body.classList.add("app-entered");
+            if (splash) {
+                splash.classList.add("splash-exit");
+                splash.style.pointerEvents = "none";
+                setTimeout(() => { try { splash.remove(); } catch (e) {} }, 600);
+            }
+        }
+
+        document.addEventListener("click", (e) => {
+            if (e.target && e.target.closest("#appSplashScreen")) {
+                dismissSplashScreen();
+            }
+        }, true);
+
+        setTimeout(dismissSplashScreen, 2400);
+        if (document.readyState === "complete" || document.readyState === "interactive") {
+            setTimeout(dismissSplashScreen, 2400);
+        } else {
+            window.addEventListener("DOMContentLoaded", () => setTimeout(dismissSplashScreen, 2400));
+        }
+
+        // Floating Bottom App Navigation Logic
+        function setActiveAppNav(targetId) {
+            document.querySelectorAll(".app-nav-btn").forEach(btn => {
+                const isMatch = btn.dataset.navTarget === targetId;
+                btn.classList.toggle("text-amber-300", isMatch);
+                btn.classList.toggle("bg-white/10", isMatch);
+                btn.classList.toggle("font-bold", isMatch);
+                btn.classList.toggle("text-slate-300", !isMatch);
+                btn.classList.toggle("font-semibold", !isMatch);
+            });
+        }
+
+        document.querySelectorAll(".app-nav-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const targetId = btn.dataset.navTarget;
+                const lessonEl = document.getElementById("lessonContainer");
+                if (targetId === "lessonContainer" && lessonEl && lessonEl.classList.contains("hidden")) {
+                    showToast("Pick a chapter first to open its lesson, bro!", "info");
+                    setActiveAppNav("studyHubSection");
+                    document.getElementById("studyHubSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    return;
+                }
+                setActiveAppNav(targetId);
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    if (targetId === "doubtSection") {
+                        const dInput = document.getElementById("doubtInput");
+                        if (dInput) setTimeout(() => dInput.focus(), 350);
+                    }
+                }
+            });
+        });
+
+        // Complete Class 9 Syllabus Data
+        const syllabusData = {
+            "CBSE (NCERT)": {
+                "Science": {
+                    "Class 9 Science (NCERT)": [
+                        "Ch 1: Matter in Our Surroundings", "Ch 2: Is Matter Around Us Pure?", "Ch 3: Atoms and Molecules",
+                        "Ch 4: Structure of the Atom", "Ch 5: The Fundamental Unit of Life", "Ch 6: Tissues",
+                        "Ch 7: Motion", "Ch 8: Force and Laws of Motion", "Ch 9: Gravitation",
+                        "Ch 10: Work and Energy", "Ch 11: Sound", "Ch 12: Improvement in Food Resources"
+                    ]
+                },
+                "Mathematics": {
+                    "Class 9 Mathematics (NCERT)": [
+                        "Ch 1: Number Systems", "Ch 2: Polynomials", "Ch 3: Coordinate Geometry",
+                        "Ch 4: Linear Equations in Two Variables", "Ch 5: Introduction to Euclid's Geometry",
+                        "Ch 6: Lines and Angles", "Ch 7: Triangles", "Ch 8: Quadrilaterals",
+                        "Ch 9: Circles", "Ch 10: Heron's Formula", "Ch 11: Surface Areas and Volumes", "Ch 12: Statistics"
+                    ]
+                },
+                "Social Science": {
+                    "History (India and the Contemporary World - I)": [
+                        "Ch 1: The French Revolution", "Ch 2: Socialism in Europe and the Russian Revolution",
+                        "Ch 3: Nazism and the Rise of Hitler", "Ch 4: Forest Society and Colonialism", "Ch 5: Pastoralists in the Modern World"
+                    ],
+                    "Geography (Contemporary India - I)": [
+                        "Ch 1: India - Size and Location", "Ch 2: Physical Features of India", "Ch 3: Drainage",
+                        "Ch 4: Climate", "Ch 5: Natural Vegetation and Wildlife", "Ch 6: Population"
+                    ],
+                    "Political Science (Democratic Politics - I)": [
+                        "Ch 1: What is Democracy? Why Democracy?", "Ch 2: Constitutional Design",
+                        "Ch 3: Electoral Politics", "Ch 4: Working of Institutions", "Ch 5: Democratic Rights"
+                    ],
+                    "Economics": [
+                        "Ch 1: The Story of Village Palampur", "Ch 2: People as Resource",
+                        "Ch 3: Poverty as a Challenge", "Ch 4: Food Security in India"
+                    ]
+                },
+                "English": {
+                    "Beehive (Prose)": [
+                        "Ch 1: The Fun They Had", "Ch 2: The Sound of Music", "Ch 3: The Little Girl",
+                        "Ch 4: A Truly Beautiful Mind", "Ch 5: The Snake and the Mirror", "Ch 6: My Childhood",
+                        "Ch 7: Reach for the Top", "Ch 8: Kathmandu", "Ch 9: If I Were You"
+                    ],
+                    "Beehive (Poems)": [
+                        "Poem 1: The Road Not Taken", "Poem 2: Wind", "Poem 3: Rain on the Roof",
+                        "Poem 4: The Lake Isle of Innisfree", "Poem 5: A Legend of the Northland",
+                        "Poem 6: No Men Are Foreign", "Poem 7: On Killing a Tree", "Poem 8: A Slumber Did My Spirit Seal"
+                    ],
+                    "Moments (Supplementary Reader)": [
+                        "Ch 1: The Lost Child", "Ch 2: The Adventures of Toto", "Ch 3: Iswaran the Storyteller",
+                        "Ch 4: In the Kingdom of Fools", "Ch 5: The Happy Prince", "Ch 6: Weathering the Storm in Ersama",
+                        "Ch 7: The Last Leaf", "Ch 8: A House Is Not a Home", "Ch 9: The Beggar"
+                    ]
+                },
+                "Hindi": {
+                    "क्षितिज भाग-1 (गद्य व काव्य)": [
+                        "पाठ 1: दो बैलों की कथा", "पाठ 2: ल्हासा की ओर", "पाठ 3: उपभोक्तावाद की संस्कृति",
+                        "पाठ 4: साँवले सपनों की याद", "पाठ 5: प्रेमचंद के फटे जूते", "पाठ 6: मेरे बचपन के दिन",
+                        "पाठ 7: साखियाँ एवं सबद (कबीर)", "पाठ 8: वाख (ललद्यद)", "पाठ 9: सवैये (रसखान)",
+                        "पाठ 10: कैदी और कोकिला", "पाठ 11: ग्राम श्री", "पाठ 12: मेघ आए", "पाठ 13: बच्चे काम पर जा रहे हैं"
+                    ],
+                    "कृतिका भाग-1": [
+                        "पाठ 1: इस जल प्रलय में", "पाठ 2: मेरे संग की औरतें", "पाठ 3: रीढ़ की हड्डी"
+                    ]
+                },
+                "Other": {
+                    "Sanskrit / IT / AI": [
+                        "पाठ 1: भारतीवसन्तगीतिः", "पाठ 2: स्वर्णकाकः", "पाठ 3: गोदोहनम्",
+                        "Communication Skills - I", "ICT Skills - I", "Introduction to AI & AI Project Cycle"
+                    ]
+                }
+            },
+            "Telangana State Board (SCERT)": {
+                "Science": {
+                    "Physical Science (Class 9 SCERT)": [
+                        "Ch 1: Matter Around Us", "Ch 2: Motion", "Ch 3: Laws of Motion",
+                        "Ch 4: Refraction of Light at Plane Surfaces", "Ch 5: Gravitation", "Ch 6: Is Matter Pure?",
+                        "Ch 7: Atoms and Molecules and Chemical Reactions", "Ch 8: Floating Bodies",
+                        "Ch 9: What is Inside the Atom?", "Ch 10: Work and Energy", "Ch 11: Heat", "Ch 12: Sound"
+                    ],
+                    "Biological Science (Class 9 SCERT)": [
+                        "Ch 1: Cell - Its Structure and Functions", "Ch 2: Plant Tissues", "Ch 3: Animal Tissues",
+                        "Ch 4: Plasma Membrane", "Ch 5: Diversity in Living Organisms", "Ch 6: Sense Organs",
+                        "Ch 7: Animal Behaviour", "Ch 8: Challenges in Improving Agricultural Products",
+                        "Ch 9: Adaptations in Different Ecosystems", "Ch 10: Soil Pollution", "Ch 11: Biogeochemical Cycles"
+                    ]
+                },
+                "Mathematics": {
+                    "Class 9 Mathematics (Telangana SCERT)": [
+                        "Ch 1: Real Numbers", "Ch 2: Polynomials and Factorisation", "Ch 3: The Elements of Geometry",
+                        "Ch 4: Lines and Angles", "Ch 5: Co-ordinate Geometry", "Ch 6: Linear Equations in Two Variables",
+                        "Ch 7: Triangles", "Ch 8: Quadrilaterals", "Ch 9: Statistics", "Ch 10: Surface Areas and Volumes",
+                        "Ch 11: Areas", "Ch 12: Circles", "Ch 13: Geometrical Constructions", "Ch 14: Probability",
+                        "Ch 15: Proofs in Mathematics"
+                    ]
+                },
+                "Social Science": {
+                    "Class 9 Social Studies (Telangana SCERT)": [
+                        "Ch 1: Our Earth", "Ch 2: The Natural Realms of the Earth - Lithosphere", "Ch 3: Hydrosphere",
+                        "Ch 4: Atmosphere", "Ch 5: Biosphere", "Ch 6: Agriculture in India", "Ch 7: Industries in India",
+                        "Ch 8: Service Activities in India", "Ch 9: Credit in the Financial System", "Ch 10: Prices and Cost of Living",
+                        "Ch 11: The Government Budget and Taxation", "Ch 12: Changing Cultural Traditions in Europe (1300-1800)",
+                        "Ch 13: Democratic and Nationalist Revolutions", "Ch 14: Industrialisation and Social Change",
+                        "Ch 15: Social Protest Movements", "Ch 16: Colonialism in Latin America, Asia and Africa",
+                        "Ch 17: Impact of Colonialism in India", "Ch 18: Expansion of Democracy",
+                        "Ch 19: Democracy: An Evolving Idea", "Ch 20: Human Rights and Fundamental Rights",
+                        "Ch 21: Women Protection Acts", "Ch 22: Disaster Management", "Ch 23: Traffic Education"
+                    ]
+                },
+                "English": {
+                    "Class 9 English (Telangana SCERT - Units 1 to 8)": [
+                        "Unit 1: Humour (The Snake and the Mirror / The Duck and the Kangaroo / Little Bobby)",
+                        "Unit 2: Games and Sports (True Height / What Is a Player? / V.V.S. Laxman)",
+                        "Unit 3: School Life (Swami Is Expelled from School / Not Just a Teacher, but a Friend / Homework)",
+                        "Unit 4: Environment (What Is Man Without the Beasts? / The River / Can't Climb Trees Any More)",
+                        "Unit 5: Disasters (A Havoc of Flood - 2009 Krishna River Flood, Kurnool / Grabbing Everything on the Land / The Ham Radio)",
+                        "Unit 6: Freedom (A Long Walk to Freedom / Freedom / An Icon of Civil Rights)",
+                        "Unit 7: Theatre (The Trial / Antony's Speech / Mahatma Gandhi - Pushed out of Train)",
+                        "Unit 8: Travel and Tourism (The Accidental Tourist / Father Returning Home / Kathmandu)"
+                    ]
+                },
+                "Hindi": {
+                    "Class 9 Hindi (Telangana SCERT)": [
+                        "पाठ 1: जिस देश में गंगा बहती है", "पाठ 2: गाने वाली चिड़िया", "पाठ 3: बदलें अपनी सोच",
+                        "पाठ 4: प्रकृति की सीख", "पाठ 5: फुटबॉल", "पाठ 6: बेटी के नाम पत्र",
+                        "पाठ 7: मेरा जीवन", "पाठ 8: यक्ष प्रश्न", "पाठ 9: रमज़ान",
+                        "पाठ 10: अमर वाणी", "पाठ 11: सुनीता विलियम्स", "पाठ 12: जागो ग्राहक जागो"
+                    ]
+                },
+                "Other": {
+                    "Telugu (తెలంగాణ 9వ తరగతి తెలుగు)": [
+                        "పాఠం 1: ధర్మార్జునులు", "పాఠం 2: నేనెరిగిన బూర్గుల", "పాఠం 3: వలసకూలీ",
+                        "పాఠం 4: రంగాచార్యతో ముఖాముఖి", "పాఠం 5: శతక మధురిమ", "పాఠం 6: దీక్షకు సిద్ధంకండి",
+                        "పాఠం 7: చెలిమి", "పాఠం 8: ఉద్యమ స్ఫూర్తి", "పాఠం 9: కోరస్",
+                        "పాఠం 10: వాగ్భూషణం", "పాఠం 11: వాయసం", "పాఠం 12: తీయని పలకరింపు"
+                    ]
+                }
+            }
+        };
+
+        let selectedBoard = "CBSE (NCERT)";
+        let selectedSubject = "Science";
+        let currentLessonData = null;
+        let customCorrectionContext = "";
+        const lessonCache = new Map();
+
+        // Optional API Key Management
+        let memoryApiKey = "";
+        function getActiveApiKey() {
+            if (memoryApiKey) return memoryApiKey;
+            try {
+                const stored = localStorage.getItem("class9_buddy_gemini_key");
+                if (stored && stored.trim()) return stored.trim().replace(/^["']+|["']+$/g, "");
+            } catch (e) {}
+            return (DEFAULT_NETLIFY_API_KEY || "").trim().replace(/^["']+|["']+$/g, "");
+        }
+
+        const toggleApiKeyBtn = document.getElementById("toggleApiKeyBtn");
+        const apiKeyStatusBadge = document.getElementById("apiKeyStatusBadge");
+        const apiKeyDrawer = document.getElementById("apiKeyDrawer");
+        const geminiApiKeyInput = document.getElementById("geminiApiKeyInput");
+        const saveApiKeyBtn = document.getElementById("saveApiKeyBtn");
+        const clearApiKeyBtn = document.getElementById("clearApiKeyBtn");
+
+        function refreshApiKeyUi() {
+            const key = getActiveApiKey();
+            if (key && key.length > 8) {
+                apiKeyStatusBadge.textContent = "Live Gemini AI + Voice ✓";
+                toggleApiKeyBtn.className = "app-tap px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors flex items-center gap-1.5 cursor-pointer";
+            } else {
+                apiKeyStatusBadge.textContent = "Optional: Gemini API Key";
+                toggleApiKeyBtn.className = "app-tap px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors flex items-center gap-1.5 cursor-pointer";
+            }
+        }
+
+        toggleApiKeyBtn.addEventListener("click", () => {
+            apiKeyDrawer.classList.toggle("hidden");
+            if (!apiKeyDrawer.classList.contains("hidden")) {
+                geminiApiKeyInput.value = getActiveApiKey();
+                geminiApiKeyInput.focus();
+            }
+        });
+
+        saveApiKeyBtn.addEventListener("click", () => {
+            const val = geminiApiKeyInput.value.trim().replace(/^["']+|["']+$/g, "");
+            if (val && (val.length < 8 || /\s/.test(val))) {
+                showToast("That doesn't look like a full API key. Paste the whole key with no spaces.", "info");
+                return;
+            }
+            memoryApiKey = val;
+            try { localStorage.setItem("class9_buddy_gemini_key", val); } catch (e) {}
+            refreshApiKeyUi();
+            apiKeyDrawer.classList.add("hidden");
+            showToast(val ? "Key saved. Checking it with Gemini..." : "Using built-in study mode!", "info");
+            if (val) testGeminiKey(val);
+        });
+
+        async function testGeminiKey(key) {
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+                if (r.ok) { showToast("Gemini key works ✓ Live AI + voice ready!", "success"); return; }
+                let msg = "";
+                try { msg = ((await r.json()) || {}).error.message || ""; } catch (e) {}
+                showToast("Gemini says: " + (msg || ("error " + r.status)).slice(0, 90), "error");
+            } catch (e) {
+                showToast("Can't reach Gemini from this page. Open the downloaded file instead of the hosted link.", "error");
+            }
+        }
+
+        clearApiKeyBtn.addEventListener("click", () => {
+            memoryApiKey = "";
+            geminiApiKeyInput.value = "";
+            try { localStorage.removeItem("class9_buddy_gemini_key"); } catch (e) {}
+            refreshApiKeyUi();
+            apiKeyDrawer.classList.add("hidden");
+            showToast("API key cleared — running in built-in mode.", "info");
+        });
+
+        // DOM References
+        const boardBtns = document.querySelectorAll(".board-btn");
+        const subjectBtns = document.querySelectorAll(".subject-btn");
+        const customSubjectContainer = document.getElementById("customSubjectContainer");
+        const customSubjectInput = document.getElementById("customSubjectInput");
+        const chapterInput = document.getElementById("chapterInput");
+        const readingSectionSelect = document.getElementById("readingSectionSelect");
+        const unitReadingsBar = document.getElementById("unitReadingsBar");
+        const unitReadingsButtons = document.getElementById("unitReadingsButtons");
+        const chapterSuggestions = document.getElementById("chapterSuggestions");
+        const syllabusHeading = document.getElementById("syllabusHeading");
+        const explainBtn = document.getElementById("explainBtn");
+
+        const loadingSection = document.getElementById("loadingSection");
+        const loadingTitle = document.getElementById("loadingTitle");
+        const lessonContainer = document.getElementById("lessonContainer");
+        const badgeSubject = document.getElementById("badgeSubject");
+        const badgeBoard = document.getElementById("badgeBoard");
+        const badgeSection = document.getElementById("badgeSection");
+        const lessonHeaderTitle = document.getElementById("lessonHeaderTitle");
+        const bigPictureContent = document.getElementById("bigPictureContent");
+        const coreConceptsContent = document.getElementById("coreConceptsContent");
+        const mustKnowContent = document.getElementById("mustKnowContent");
+        const mustKnowHeading = document.getElementById("mustKnowHeading");
+        const mustKnowSubheading = document.getElementById("mustKnowSubheading");
+        const examTrapsContent = document.getElementById("examTrapsContent");
+        const quizQuestionsContainer = document.getElementById("quizQuestionsContainer");
+
+        const checkAnswersBtn = document.getElementById("checkAnswersBtn");
+        const revealSolutionsBtn = document.getElementById("revealSolutionsBtn");
+        const aiFeedbackBox = document.getElementById("aiFeedbackBox");
+        const aiFeedbackContent = document.getElementById("aiFeedbackContent");
+        const modelSolutionsBox = document.getElementById("modelSolutionsBox");
+        const modelSolutionsContent = document.getElementById("modelSolutionsContent");
+
+        const eli10Btn = document.getElementById("eli10Btn");
+        const eli10Drawer = document.getElementById("eli10Drawer");
+        const eli10Content = document.getElementById("eli10Content");
+        const diagramsGrid = document.getElementById("diagramsGrid");
+
+        const fixErrorBtn = document.getElementById("fixErrorBtn");
+        const fixErrorDrawer = document.getElementById("fixErrorDrawer");
+        const closeFixDrawerBtn = document.getElementById("closeFixDrawerBtn");
+        const correctionNoteInput = document.getElementById("correctionNoteInput");
+        const applyCorrectionBtn = document.getElementById("applyCorrectionBtn");
+        const copyNotesBtn = document.getElementById("copyNotesBtn");
+
+        const toggleReaderBtn = document.getElementById("toggleReaderBtn");
+        const aiReaderBar = document.getElementById("aiReaderBar");
+        const readerVoiceSelect = document.getElementById("readerVoiceSelect");
+        const readerPartSelect = document.getElementById("readerPartSelect");
+        const readerRateSelect = document.getElementById("readerRateSelect");
+        const readerPlayPauseBtn = document.getElementById("readerPlayPauseBtn");
+        const readerPlayIcon = document.getElementById("readerPlayIcon");
+        const readerPlayLabel = document.getElementById("readerPlayLabel");
+        const readerStopBtn = document.getElementById("readerStopBtn");
+        const readerStatusText = document.getElementById("readerStatusText");
+        const readerPulseBadge = document.getElementById("readerPulseBadge");
+
+        const autoSpeakDoubtToggle = document.getElementById("autoSpeakDoubtToggle");
+        const doubtContextBadge = document.getElementById("doubtContextBadge");
+        const doubtHistoryContainer = document.getElementById("doubtHistoryContainer");
+        const doubtInput = document.getElementById("doubtInput");
+        const askDoubtBtn = document.getElementById("askDoubtBtn");
+        const clearDoubtsBtn = document.getElementById("clearDoubtsBtn");
+        const quickDoubtChips = document.querySelectorAll(".quick-doubt-chip");
+
+        const toastBox = document.getElementById("toastBox");
+        const toastIcon = document.getElementById("toastIcon");
+        const toastMessage = document.getElementById("toastMessage");
+
+        function showToast(msg, type = "info") {
+            toastMessage.textContent = msg;
+            toastIcon.className = type === "error"
+                ? "fa-solid fa-circle-exclamation text-rose-400"
+                : type === "success"
+                ? "fa-solid fa-circle-check text-emerald-400"
+                : "fa-solid fa-circle-info text-indigo-400";
+            toastBox.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toastBox.classList.add("hidden"), 3200);
+        }
+
+        function safeMarkdown(text) {
+            if (!text) return "";
+            try {
+                if (window.marked && typeof window.marked.parse === "function") {
+                    return window.marked.parse(String(text));
+                }
+            } catch (e) {}
+            return String(text).replace(/\n/g, "<br>");
+        }
+
+        function formatHighlightedMarkdown(mdText) {
+            let html = safeMarkdown(mdText);
+            html = html.replace(/==([^=]+)==/g, '<span class="hl-main">$1</span>');
+            html = html.replace(/\[\[def:([^\]]+)\]\]/g, '<span class="hl-def">$1</span>');
+            html = html.replace(/\[\[gloss:([^\]]+)\]\]/g, '<span class="hl-gloss">$1</span>');
+            return html;
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // Smart Greeting & Casual Chat Detector (Never explains "hi" or "hi bro")
+        function getCasualChatReply(rawText) {
+            const clean = rawText.toLowerCase().replace(/[!?.~,]+/g, "").trim();
+            if (!clean) return null;
+
+            const greetingExact = /^(hi+|hey+|hello+|yo+|bro+|bruh+|dude+|buddy+|namaste+|namaskaram+|vanakkam+|hola+|sup+|wassup+|what'?s up|good morning|good afternoon|good evening|hii+|heyy+|helloo+)(\s+(bro|bruh|dude|buddy|friend|sir|tutor|ai|there|everyone|yaar|anna|macha))*\s*$/i;
+            if (greetingExact.test(clean)) {
+                return `Hey bro! 👋 What's up? I'm right here with you!\n\nPick any **Class 9 chapter** above to get highlighted notes, or drop any doubt right here—whether it's a Science formula, Maths sum, or English poem! 😄`;
+            }
+            if (/^(how are you|how r u|how's it going|how are u|kya haal)(\s+(bro|bruh|buddy))*\s*$/i.test(clean)) {
+                return `Doing awesome, bro! 🙌 Ready to help you crush your Class 9 syllabus. Which subject or chapter are we tackling today?`;
+            }
+            if (/^(thanks|thank you|thx|tysm|thank u|ok|okay|cool|nice|great|awesome|super)(\s+(bro|bruh|buddy|so much))*\s*$/i.test(clean)) {
+                return `Anytime, bro! 💪 You've got this—let me know whenever you want to practice another question or chapter!`;
+            }
+            return null;
+        }
+
+        // ==========================================
+        // GEMINI-STYLE SMOOTH AI VOICE ENGINE
+        // ==========================================
+        let cachedVoices = [];
+        function loadBrowserVoices() {
+            if (!("speechSynthesis" in window)) return [];
+            const list = window.speechSynthesis.getVoices() || [];
+            if (list.length > 0) cachedVoices = list;
+            return cachedVoices;
+        }
+        function populateDeviceVoices() {
+            const sel = document.getElementById("readerDeviceVoice");
+            if (!sel) return;
+            const score = v => (/Neural|Natural|Premium|Enhanced|Online/i.test(v.name) ? 4 : 0) + (/Google|Siri|Samsung/i.test(v.name) ? 2 : 0) + (/en-IN|en-GB/i.test(v.lang) ? 1 : 0);
+            const en = loadBrowserVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => score(b) - score(a));
+            const prev = sel.value;
+            sel.innerHTML = "";
+            const auto = document.createElement("option");
+            auto.value = "auto"; auto.textContent = "🎙️ Best phone voice (auto)";
+            sel.appendChild(auto);
+            en.forEach(v => {
+                const o = document.createElement("option");
+                o.value = v.voiceURI; o.textContent = v.name + " (" + v.lang + ")";
+                sel.appendChild(o);
+            });
+            if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+            sel.onchange = () => {
+                if (readerState.speaking) speakSmoothText(getReaderScriptByPart(readerPartSelect.value));
+            };
+        }
+        if ("speechSynthesis" in window) {
+            loadBrowserVoices();
+            populateDeviceVoices();
+            window.speechSynthesis.onvoiceschanged = () => { loadBrowserVoices(); populateDeviceVoices(); };
+            setTimeout(populateDeviceVoices, 800);
+        }
+
+        function pickBestNaturalVoice() {
+            const allVoices = loadBrowserVoices();
+            if (!allVoices.length) return null;
+            const chosenSel = document.getElementById("readerDeviceVoice");
+            if (chosenSel && chosenSel.value !== "auto") {
+                const picked = allVoices.find(v => v.voiceURI === chosenSel.value);
+                if (picked) return picked;
+            }
+            const enOnly = allVoices.filter(v => /^en/i.test(v.lang));
+            const voices = enOnly.length ? enOnly : allVoices;
+            const preferredPatterns = [
+                /Neural|Premium|Enhanced/i,
+                /Microsoft.*Online.*Natural.*English/i,
+                /Google.*English.*India/i,
+                /Google UK English Female/i,
+                /Google US English/i,
+                /Natural/i,
+                /en-IN/i,
+                /en-GB/i,
+                /en-US/i,
+                /^en/i
+            ];
+            for (const rx of preferredPatterns) {
+                const match = voices.find(v => rx.test(v.name) || rx.test(v.lang));
+                if (match) return match;
+            }
+            return voices[0];
+        }
+
+        let readerState = {
+            speaking: false,
+            paused: false,
+            sessionToken: 0,
+            activeAudio: null,
+            activeAudioUrl: null
+        };
+
+        function cleanTextForSpeech(mdOrHtml) {
+            if (!mdOrHtml) return "";
+            return String(mdOrHtml)
+                .replace(/```[\s\S]*?```/g, " ")
+                .replace(/==([^=]+)==/g, "$1")
+                .replace(/\[\[(?:def|gloss):([^\]]+)\]\]/g, "$1")
+                .replace(/[#*_`>~]+/g, " ")
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+                .replace(/m\/s²/g, " meters per second squared ")
+                .replace(/m\/s/g, " meters per second ")
+                .replace(/cm²/g, " square centimeters ")
+                .replace(/cm³/g, " cubic centimeters ")
+                .replace(/½/g, " half ")
+                .replace(/√/g, " square root of ")
+                .replace(/×/g, " times ")
+                .replace(/≠/g, " is not equal to ")
+                .replace(/→/g, " gives ")
+                .replace(/[•▪◦]/g, ". ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function getReaderScriptByPart(partKey) {
+            if (!currentLessonData) return "";
+            const d = currentLessonData;
+            const sections = {
+                bigPicture: `Alright bro, here is the Big Picture. ${cleanTextForSpeech(d.bigPicture)}`,
+                coreConcepts: `Let's break down the Core Concepts step by step. ${cleanTextForSpeech(d.coreConcepts)}`,
+                mustKnow: `Here are the must-know definitions and formulas. ${cleanTextForSpeech(d.mustKnow)}`,
+                examTraps: `Watch out for these common exam traps! ${cleanTextForSpeech(d.examTraps)}`
+            };
+            if (partKey && sections[partKey]) return sections[partKey];
+            return [
+                `Hey bro! Let's go through ${cleanTextForSpeech(d.chapterTitle || d.chapterName)}.`,
+                sections.bigPicture,
+                sections.coreConcepts,
+                sections.mustKnow,
+                sections.examTraps
+            ].join(" ");
+        }
+
+        function updateReaderUi(mode) {
+            if (mode === "playing") {
+                readerState.speaking = true;
+                readerState.paused = false;
+                readerPlayIcon.className = "fa-solid fa-pause";
+                readerPlayLabel.textContent = "Pause";
+                readerPulseBadge.classList.add("animate-pulse");
+                readerStatusText.textContent = `Speaking smoothly (${readerVoiceSelect.value} • ${readerRateSelect.value}x)...`;
+            } else if (mode === "paused") {
+                readerState.speaking = true;
+                readerState.paused = true;
+                readerPlayIcon.className = "fa-solid fa-play";
+                readerPlayLabel.textContent = "Resume";
+                readerPulseBadge.classList.remove("animate-pulse");
+                readerStatusText.textContent = "Paused";
+            } else {
+                readerState.speaking = false;
+                readerState.paused = false;
+                readerPlayIcon.className = "fa-solid fa-play";
+                readerPlayLabel.textContent = "Play";
+                readerPulseBadge.classList.remove("animate-pulse");
+                readerStatusText.textContent = "Tap Play for smooth conversational reading";
+            }
+        }
+
+        function clearActiveAudio() {
+            if (readerState.activeAudio) {
+                try {
+                    readerState.activeAudio.pause();
+                    readerState.activeAudio.src = "";
+                } catch (e) {}
+                readerState.activeAudio = null;
+            }
+            if (readerState.activeAudioUrl) {
+                try { URL.revokeObjectURL(readerState.activeAudioUrl); } catch (e) {}
+                readerState.activeAudioUrl = null;
+            }
+        }
+
+        function stopAiReader(silent = false) {
+            readerState.sessionToken++;
+            clearActiveAudio();
+            try {
+                if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused)) window.speechSynthesis.cancel();
+            } catch (e) {}
+            document.querySelectorAll(".section-speak-btn, .doubt-speak-btn").forEach(btn => {
+                btn.classList.remove("ring-2", "ring-emerald-400", "bg-emerald-50");
+            });
+            updateReaderUi("idle");
+            if (!silent) readerStatusText.textContent = "Stopped";
+        }
+
+        function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+            const binary = atob(base64Pcm);
+            const pcmLength = binary.length;
+            const buffer = new ArrayBuffer(44 + pcmLength);
+            const view = new DataView(buffer);
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, "RIFF");
+            view.setUint32(4, 36 + pcmLength, true);
+            writeStr(8, "WAVE");
+            writeStr(12, "fmt ");
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, "data");
+            view.setUint32(40, pcmLength, true);
+            const bytes = new Uint8Array(buffer, 44);
+            for (let i = 0; i < pcmLength; i++) bytes[i] = binary.charCodeAt(i);
+            return new Blob([buffer], { type: "audio/wav" });
+        }
+
+        async function fetchGeminiAudioUrl(text, voiceName, token) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey || apiKey.length < 8) return false;
+            try {
+                const clipped = text.slice(0, 1400);
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Read this warmly and smoothly like a helpful Indian senior study buddy:\n\n${clipped}` }] }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: { voiceName: voiceName || "Aoede" }
+                                }
+                            }
+                        }
+                    })
+                });
+                if (!resp.ok || token !== readerState.sessionToken) return false;
+                const data = await resp.json();
+                const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                if (!inline || !inline.data || token !== readerState.sessionToken) return false;
+
+                const mime = (inline.mimeType || "").toLowerCase();
+                let blob;
+                if (mime.includes("pcm") || mime.includes("l16")) {
+                    const rateMatch = mime.match(/rate=(\d+)/);
+                    blob = pcm16ToWavBlob(inline.data, rateMatch ? parseInt(rateMatch[1], 10) : 24000);
+                } else {
+                    const bin = atob(inline.data);
+                    const arr = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                    blob = new Blob([arr], { type: inline.mimeType || "audio/wav" });
+                }
+
+                return URL.createObjectURL(blob);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Reads the whole lesson with Gemini's voice, piece by piece, fetching the next piece while one plays
+        async function tryGeminiNeuralVoice(text, voiceName, token) {
+            const parts = text.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [text];
+            const chunks = [];
+            let cur = "";
+            for (const p of parts) {
+                if ((cur + p).length > 900 && cur) { chunks.push(cur.trim()); cur = p; } else { cur += p; }
+            }
+            if (cur.trim()) chunks.push(cur.trim());
+            let next = fetchGeminiAudioUrl(chunks[0], voiceName, token);
+            for (let i = 0; i < chunks.length; i++) {
+                const url = await next;
+                if (token !== readerState.sessionToken) return true;
+                if (!url) return i > 0;
+                if (i + 1 < chunks.length) next = fetchGeminiAudioUrl(chunks[i + 1], voiceName, token);
+                readerState.activeAudioUrl = url;
+                const audio = new Audio(url);
+                audio.playbackRate = parseFloat(readerRateSelect.value) || 1;
+                readerState.activeAudio = audio;
+                readerStatusText.textContent = `Gemini ${voiceName} speaking... (${i + 1}/${chunks.length})`;
+                try { await audio.play(); } catch (e) { return i > 0; }
+                await new Promise(res => { audio.onended = res; audio.onerror = res; });
+                if (token !== readerState.sessionToken) return true;
+            }
+            stopAiReader(true);
+            readerStatusText.textContent = "Finished reading!";
+            return true;
+        }
+
+        function speakSmoothText(rawText, triggerBtn = null) {
+            const clean = cleanTextForSpeech(rawText);
+            if (!clean) return;
+
+            stopAiReader(true);
+            const token = ++readerState.sessionToken;
+            if (triggerBtn) triggerBtn.classList.add("ring-2", "ring-emerald-400", "bg-emerald-50");
+            updateReaderUi("playing");
+
+            const apiKey = getActiveApiKey();
+            if (apiKey && apiKey.length > 8) {
+                // Unlock phone speech inside the tap, in case Gemini is unreachable and we fall back
+                try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) {}
+                readerStatusText.textContent = `Loading Gemini ${readerVoiceSelect.value} voice...`;
+                tryGeminiNeuralVoice(clean, readerVoiceSelect.value, token).then(ok => {
+                    if (token !== readerState.sessionToken) return;
+                    if (ok) {
+                        return;
+                    } else {
+                        showToast("Gemini voice only works in the downloaded file. Using phone voice for now.", "info");
+                        speakWithSmoothBrowserEngine(clean, token);
+                    }
+                });
+                return;
+            }
+            speakWithSmoothBrowserEngine(clean, token);
+        }
+
+        function speakWithSmoothBrowserEngine(clean, token) {
+            if (!("speechSynthesis" in window)) {
+                stopAiReader(true);
+                showToast("Voice playback isn't supported in this browser.", "error");
+                return;
+            }
+
+            const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused;
+            if (wasBusy) window.speechSynthesis.cancel();
+            const sentences = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+            const chunks = [];
+            let group = "";
+            for (const s of sentences) {
+                const trimmed = s.trim();
+                if (!trimmed) continue;
+                if ((group + " " + trimmed).length > 220 && group) {
+                    chunks.push(group.trim());
+                    group = trimmed;
+                } else {
+                    group = (group + " " + trimmed).trim();
+                }
+            }
+            if (group) chunks.push(group);
+
+            const voice = pickBestNaturalVoice();
+            const baseRate = parseFloat(readerRateSelect.value) || 1;
+            const personaPitch = { Aoede: 1.04, Zephyr: 1.07, Puck: 1.1, Kore: 0.98 }[readerVoiceSelect.value] || 1.03;
+            let idx = 0;
+
+            function speakNextChunk() {
+                if (token !== readerState.sessionToken) return;
+                if (idx >= chunks.length) {
+                    stopAiReader(true);
+                    readerStatusText.textContent = "Finished reading!";
+                    return;
+                }
+                const chunk = chunks[idx];
+                const utter = new SpeechSynthesisUtterance(chunk);
+                if (voice) { utter.voice = voice; utter.lang = voice.lang; } else { utter.lang = "en-IN"; }
+                utter.rate = baseRate;
+                utter.pitch = chunk.endsWith("?") ? personaPitch + 0.05 : chunk.endsWith("!") ? personaPitch + 0.03 : personaPitch;
+                utter.onend = () => {
+                    idx++;
+                    speakNextChunk();
+                };
+                utter.onerror = () => {
+                    idx++;
+                    if (idx < chunks.length) speakNextChunk();
+                    else stopAiReader(true);
+                };
+                try { window.speechSynthesis.resume(); } catch (e) {}
+                window.speechSynthesis.speak(utter);
+            }
+
+            if (wasBusy) setTimeout(speakNextChunk, 250); else speakNextChunk();
+        }
+
+        function startAiReader() {
+            if (!currentLessonData) return showToast("Pick a chapter first, bro!", "info");
+            if (readerState.speaking && readerState.paused) {
+                if (readerState.activeAudio) readerState.activeAudio.play();
+                else if ("speechSynthesis" in window) window.speechSynthesis.resume();
+                updateReaderUi("playing");
+                return;
+            }
+            if (readerState.speaking && !readerState.paused) {
+                if (readerState.activeAudio) readerState.activeAudio.pause();
+                else if ("speechSynthesis" in window) window.speechSynthesis.pause();
+                updateReaderUi("paused");
+                return;
+            }
+            const script = getReaderScriptByPart(readerPartSelect.value);
+            speakSmoothText(script);
+        }
+
+        // ==========================================
+        // BUILT-IN SMART CLASS 9 KNOWLEDGE ENGINE
+        // ==========================================
+        const builtInChapterBank = {
+            "motion": {
+                bigPicture: "Alright bro, ==Motion is simply a change in an object's position with time== relative to a reference point! In Class 9, we distinguish between ==scalar quantities (only magnitude, like distance and speed)== and ==vector quantities (both magnitude and direction, like displacement and velocity)==. Using ==three equations of motion and distance-time or velocity-time graphs==, we can predict exactly how fast and how far any moving body travels!",
+                coreConcepts: "- **Distance vs. Displacement:** [[def:Distance]] is the total path length covered (always positive), whereas [[def:Displacement]] is the ==shortest straight-line distance from start to finish== (can be zero if you return home!).\n- **Speed vs. Velocity:** [[def:Speed]] = Distance / Time, while [[def:Velocity]] = ==Displacement / Time in a specific direction==.\n- **Acceleration:** [[def:Acceleration (a)]] is the ==rate of change of velocity== (`a = (v - u) / t`). Negative acceleration is called ==retardation==.\n- **Three Equations of Uniformly Accelerated Motion:**\n  1. `v = u + at` (Velocity–Time relation)\n  2. `s = ut + ½at²` (Position–Time relation)\n  3. `v² - u² = 2as` (Position–Velocity relation)\n- **Uniform Circular Motion:** Moving in a circle at constant speed is ==still accelerated motion== because the direction of velocity changes at every point!",
+                diagrams: [
+                    { title: "Distance vs Displacement", steps: ["Start at Point A", "Curved Path = Distance", "Straight Line AB = Displacement", "Round Trip = 0 Displacement"], caption: "Area under a Velocity-Time graph always gives Displacement!" },
+                    { title: "Equations of Motion", steps: ["Initial Velocity (u)", "Acceleration (a) & Time (t)", "v = u + at", "s = ut + ½at²"], caption: "Always convert km/h to m/s by multiplying by 5/18 before solving!" }
+                ],
+                mustKnow: "- [[gloss:Uniform Motion]]: Equal distances covered in equal intervals of time (straight line on d-t graph).\n- [[gloss:Acceleration]]: `a = (v - u) / t`, SI unit is `m/s²`.\n- [[gloss:km/h to m/s Shortcut]]: Multiply by `5/18` (e.g., `36 km/h = 10 m/s`).\n- [[gloss:Slope of d-t Graph]]: Gives ==Speed==; [[gloss:Slope of v-t Graph]]: Gives ==Acceleration==.",
+                examTraps: "- **Trap 1 (Unit Mismatch):** Students forget to convert `km/h` into `m/s` when time is given in seconds! Always multiply `km/h` by `5/18`.\n- **Trap 2 (Circular Motion):** Saying uniform circular motion has zero acceleration is ==wrong==—speed is constant, but ==direction changes continuously==!",
+                quizQuestions: [
+                    "A boy walks 4 m East and then 3 m North. What is his total distance and displacement?",
+                    "Convert a car's speed of 72 km/h into m/s.",
+                    "What physical quantity is represented by the area under a velocity-time graph?"
+                ],
+                quizSolutions: [
+                    "Total Distance = 4 + 3 = 7 m. Displacement = √(4² + 3²) = 5 m North-East.",
+                    "72 × (5/18) = 20 m/s.",
+                    "The area under a velocity-time graph represents Displacement (distance travelled in a given direction)."
+                ]
+            },
+            "matter": {
+                bigPicture: "Everything around us—the air we breathe, water we drink, and bench we sit on—is ==matter made up of tiny, continuously moving particles==! These particles have ==spaces between them and attract each other==, which explains why matter exists as ==solids, liquids, and gases==. By changing ==temperature or pressure==, we can easily interconvert states of matter, and ==evaporation causes cooling== in daily life!",
+                coreConcepts: "- **Characteristics of Particles of Matter:**\n  1. Particles have ==spaces between them== (sugar dissolves in water without raising the water level).\n  2. Particles are ==continuously moving== (kinetic energy increases with temperature).\n  3. Particles ==attract each other== (strongest in solids, weakest in gases).\n- **Three States of Matter:** [[def:Solids]] have fixed shape & volume; [[def:Liquids]] have fixed volume but take the container's shape; [[def:Gases]] are ==highly compressible== (e.g., LPG & CNG).\n- **Latent Heat:** [[def:Latent Heat of Fusion]] and [[def:Latent Heat of Vaporisation]] represent ==hidden heat absorbed during a change of state without raising temperature==.\n- **Evaporation:** Surface phenomenon where liquid turns to vapour below boiling point. Faster when ==surface area, temperature, or wind speed increases==, and slower when humidity is high!",
+                diagrams: [
+                    { title: "Interconversion of States", steps: ["Solid (Ice)", "Melting / Fusion", "Liquid (Water)", "Vaporisation -> Gas"], caption: "Temperature stays constant during melting and boiling because of Latent Heat!" },
+                    { title: "Factors Boosting Evaporation", steps: ["Larger Surface Area", "Higher Temperature", "Higher Wind Speed", "Lower Humidity -> Cooling"], caption: "Cotton clothes absorb sweat and expose it to air for faster evaporative cooling!" }
+                ],
+                mustKnow: "- [[gloss:Sublimation]]: Direct change of solid to gas without becoming liquid (e.g., Camphor, Naphthalene, Dry Ice).\n- [[gloss:Kelvin Scale]]: `Temperature in K = °C + 273` (e.g., `25°C = 298 K`).\n- [[gloss:Latent Heat of Vaporisation]]: Heat required to change 1 kg of liquid into gas at atmospheric pressure at its boiling point.\n- [[gloss:Evaporative Cooling]]: High-energy surface particles escape, taking latent heat from surroundings (e.g., earthen matka water).",
+                examTraps: "- **Trap 1 (Steam vs Boiling Water):** Steam at `100°C` causes ==more severe burns== than boiling water at `100°C` because steam carries extra ==latent heat of vaporisation==!\n- **Trap 2 (Kelvin Symbol):** Never put a degree symbol (`°`) before `K`—write `300 K`, not `300°K`.",
+                quizQuestions: [
+                    "Convert 37°C into the Kelvin scale.",
+                    "Why does water kept in an earthen pot (matka) become cool during summer?",
+                    "Why does the temperature remain constant while ice is melting into water?"
+                ],
+                quizSolutions: [
+                    "37 + 273 = 310 K.",
+                    "Water seeps through tiny pores of the matka and evaporates by absorbing latent heat from the remaining water, cooling it down.",
+                    "The supplied heat is used up in overcoming the forces of attraction between ice particles (Latent Heat of Fusion) rather than raising kinetic energy."
+                ]
+            },
+            "cell": {
+                bigPicture: "Every living organism—from a tiny bacterium to a banyan tree or human being—is ==built from microscopic units called cells==, discovered by Robert Hooke in 1665! Inside a eukaryotic cell, a protective ==plasma membrane surrounds the cytoplasm and specialized organelles== like the nucleus, mitochondria, and chloroplasts. Each organelle performs a specific job—like ==mitochondria generating ATP energy==—so the cell stays alive and divides!",
+                coreConcepts: "- **Plasma Membrane & Transport:** [[def:Plasma Membrane]] is ==selectively permeable==. Gases move by [[def:Diffusion]], while water moves across a semi-permeable membrane by [[def:Osmosis]] (from high to low water concentration).\n- **Hypotonic, Isotonic & Hypertonic Solutions:** In a ==hypotonic solution==, a cell swells; in ==isotonic==, it stays the same; in ==hypertonic==, it shrinks (plasmolysis in plant cells).\n- **Nucleus & Prokaryotes vs Eukaryotes:** [[def:Prokaryotes]] (bacteria) lack a nuclear membrane and have a ==nucleoid==; [[def:Eukaryotes]] have a well-defined membrane-bound nucleus.\n- **Key Cell Organelles:**\n  - [[def:Mitochondria]]: ==Powerhouse of the cell== (produces ATP; has its own DNA & ribosomes).\n  - [[def:Lysosomes]]: ==Suicide bags of the cell== (contain powerful digestive enzymes).\n  - [[def:Plastids]]: Found only in plant cells ([[def:Chloroplasts]] perform photosynthesis; Leucoplasts store starch/oils).",
+                diagrams: [
+                    { title: "Osmosis in Solutions", steps: ["Hypotonic -> Cell Swells", "Isotonic -> No Net Change", "Hypertonic -> Cell Shrinks", "Plant Cell Wall Prevents Bursting"], caption: "Always mention 'selectively permeable membrane' when defining Osmosis!" },
+                    { title: "Cell Organelle Roles", steps: ["Nucleus -> Control Centre", "Mitochondria -> ATP Powerhouse", "ER & Golgi -> Packaging", "Lysosomes -> Waste Disposal"], caption: "Mitochondria and Plastids are semi-autonomous because they have their own DNA!" }
+                ],
+                mustKnow: "- [[gloss:Osmosis]]: Net movement of water molecules through a selectively permeable membrane from higher water concentration to lower water concentration.\n- [[gloss:ATP]]: Adenosine Triphosphate — the ==energy currency of the cell==.\n- [[gloss:Plasmolysis]]: Shrinkage of cytoplasm away from the plant cell wall when placed in a hypertonic solution.\n- [[gloss:Cell Wall]]: Rigid outer covering made of ==cellulose== in plants (absent in animal cells).",
+                examTraps: "- **Trap 1 (Plant vs Animal Cell):** Animal cells lack a ==cell wall, plastids, and large central vacuole==—always list these three in 'Differentiate' questions!\n- **Trap 2 (Lysosomes):** Don't just write 'suicide bags'—explain *why*: when a cell gets damaged, lysosomes burst and their enzymes digest their own cell.",
+                quizQuestions: [
+                    "Which two cell organelles possess their own DNA and ribosomes?",
+                    "What happens to a red blood cell when placed in a hypotonic (pure water) solution?",
+                    "Name the carbohydrate that makes up the plant cell wall."
+                ],
+                quizSolutions: [
+                    "Mitochondria and Plastids (Chloroplasts).",
+                    "Water enters the cell by endosmosis, causing it to swell and eventually burst (since animal cells lack a cell wall).",
+                    "Cellulose."
+                ]
+            },
+            "polynomials": {
+                bigPicture: "A ==polynomial is an algebraic expression where the exponents of variables are always whole numbers (0, 1, 2, 3...)==! Based on the highest power (degree), we classify them into ==linear (degree 1), quadratic (degree 2), and cubic (degree 3) polynomials==. Using the ==Remainder Theorem, Factor Theorem, and algebraic identities==, we can quickly find zeroes and factorize complex expressions!",
+                coreConcepts: "- **Identifying a Polynomial:** Powers of `x` must be ==non-negative integers==. Expressions like `x + 1/x` or `√x + 3` are ==NOT polynomials==.\n- **Degree & Zeroes:** [[def:Degree]] is the ==highest power of the variable== in a non-zero polynomial. A real number `c` is a [[def:Zero of p(x)]] if `p(c) = 0`.\n- **Factor Theorem:** If `p(x)` is a polynomial of degree `n ≥ 1`, then `(x - a)` is a factor of `p(x)` ==if and only if `p(a) = 0`==.\n- **Must-Memorize Algebraic Identities:**\n  - `(x + y)² = x² + 2xy + y²`\n  - `(x - y)² = x² - 2xy + y²`\n  - `x² - y² = (x + y)(x - y)`\n  - `(x + a)(x + b) = x² + (a + b)x + ab`\n  - `x³ + y³ + z³ - 3xyz = (x + y + z)(x² + y² + z² - xy - yz - zx)`",
+                diagrams: [
+                    { title: "Polynomial Classification", steps: ["Degree 1 -> Linear (2x + 3)", "Degree 2 -> Quadratic (x² - 4)", "Degree 3 -> Cubic (x³ + 1)", "Zero Polynomial -> Degree Undefined"], caption: "A non-zero constant like 7 has degree 0, while the zero polynomial (0) has undefined degree!" },
+                    { title: "Factor Theorem Check", steps: ["Given Divisor (x - a)", "Put x = a in p(x)", "If p(a) = 0 -> Factor!", "If p(a) ≠ 0 -> Remainder"], caption: "If x + y + z = 0, then x³ + y³ + z³ directly equals 3xyz!" }
+                ],
+                mustKnow: "- [[gloss:Degree of Constant]]: The degree of any non-zero constant polynomial (like 5) is ==0==.\n- [[gloss:Zero of Linear Polynomial]]: For `p(x) = ax + b`, the unique zero is `x = -b / a`.\n- [[gloss:Conditional Identity]]: If `a + b + c = 0`, then `a³ + b³ + c³ = 3abc`.\n- [[gloss:Coefficient]]: The numerical factor multiplying a variable term (watch the minus sign!).",
+                examTraps: "- **Trap 1 (Sign Flip in Factor Theorem):** To test `(x + 2)`, substitute `x = -2`, NOT `+2`!\n- **Trap 2 (Zero Polynomial Degree):** The degree of `0` is ==not defined==, whereas the degree of `5` is `0`.",
+                quizQuestions: [
+                    "Find the zero of the polynomial p(x) = 3x - 6.",
+                    "Without actually calculating cubes, evaluate (-12)³ + (7)³ + (5)³.",
+                    "Is y + 2/y a polynomial? Give a 1-line reason."
+                ],
+                quizSolutions: [
+                    "Set 3x - 6 = 0 => 3x = 6 => x = 2.",
+                    "Since -12 + 7 + 5 = 0, using a³ + b³ + c³ = 3abc: 3 × (-12) × 7 × 5 = -1260.",
+                    "No, because 2/y = 2y⁻¹, and the exponent -1 is not a whole number."
+                ]
+            }
+        };
+
+        function buildDynamicLesson(board, subject, chapterName, readingSection) {
+            const lower = chapterName.toLowerCase();
+            let preset = null;
+            if (lower.includes("motion") && !lower.includes("laws")) preset = builtInChapterBank["motion"];
+            else if (lower.includes("matter")) preset = builtInChapterBank["matter"];
+            else if (lower.includes("cell") || lower.includes("fundamental unit")) preset = builtInChapterBank["cell"];
+            else if (lower.includes("polynomial")) preset = builtInChapterBank["polynomials"];
+
+            if (preset) {
+                return {
+                    chapterTitle: chapterName,
+                    board,
+                    subject,
+                    readingSection,
+                    ...preset
+                };
+            }
+
+            const isLang = /english|hindi|telugu|sanskrit/i.test(subject);
+            const isMath = /math/i.test(subject);
+
+            if (isLang) {
+                return {
+                    chapterTitle: chapterName,
+                    board,
+                    subject,
+                    readingSection,
+                    bigPicture: `Alright bro, ==${chapterName} (${readingSection})== is a high-scoring Class 9 ${subject} lesson that highlights ==human values, empathy, and sharp observation==! Through vivid characters and real-life situations, the author shows ==how small choices and courage shape who we become==. Mastering the ==central theme, character traits, and key vocabulary== will help you nail both extract-based and long-answer questions!`,
+                    coreConcepts: `- **Central Theme & Message:** ==${chapterName}== focuses on ==resilience, self-awareness, and compassion== in everyday life.\n- **Setting & Plot Flow:**\n  1. **Opening:** Introduces the protagonist and the immediate conflict or curiosity.\n  2. **Turning Point:** A ==key realization or challenge== tests the character's mindset.\n  3. **Resolution:** Leaves the reader with a ==clear moral takeaway== relevant to Class 9 students.\n- **Exam Answer Strategy:** Always start 4-mark answers with the ==author/poet's name and central theme==, then support with ==two specific incidents from the text==.`,
+                    diagrams: [
+                        { title: "Story / Poem Structure", steps: ["Setting & Characters", "Rising Conflict", "Climax / Turning Point", "Moral & Theme"], caption: "Always quote 1-2 key phrases from the textbook in long answers!" },
+                        { title: "Extract Question Formula", steps: ["Identify Speaker", "Context of Line", "Literary Device", "Core Meaning"], caption: "Check for Simile, Metaphor, Personification, and Alliteration in poems!" }
+                    ],
+                    mustKnow: `- [[gloss:Theme]]: The central message or life lesson conveyed in ==${chapterName}==.\n- [[gloss:Protagonist]]: The main character around whom the events revolve.\n- [[gloss:Imagery]]: Descriptive language that appeals to the reader's senses (sight, sound, feeling).\n- [[gloss:Irony / Contrast]]: A sharp difference between what is expected and what actually happens.`,
+                    examTraps: `- **Trap 1 (Summary Instead of Analysis):** If a question asks *why* a character acted a certain way, explain their ==motivation and feelings==, not just what happened.\n- **Trap 2 (Spelling of Names & Authors):** Double-check the exact spelling of character names and the title ==${chapterName}== in your opening sentence.`,
+                    quizQuestions: [
+                        `What is the central theme or message of "${chapterName}"?`,
+                        `Describe one key turning point in "${chapterName}" in 2-3 sentences.`,
+                        `Why is the title "${chapterName}" appropriate for this lesson?`
+                    ],
+                    quizSolutions: [
+                        `The lesson highlights how courage, empathy, and thoughtful choices help overcome challenges in life.`,
+                        `The turning point occurs when the main character faces a tough moment of truth and responds with wisdom and self-belief.`,
+                        `The title directly reflects the core incident and emotional takeaway around which the entire narrative is built.`
+                    ]
+                };
+            }
+
+            if (isMath) {
+                return {
+                    chapterTitle: chapterName,
+                    board,
+                    subject,
+                    readingSection,
+                    bigPicture: `Bro, ==${chapterName}== is one of the cleanest scoring chapters in Class 9 Mathematics once you lock in the ==core definitions, theorems, and standard step-by-step formats==! Every board exam question from ==${chapterName}== tests ==logical steps (Given, To Prove/Find, Formula, Calculation)== rather than guesswork. Practice ==NCERT/SCERT worked examples== and watch your signs carefully!`,
+                    coreConcepts: "- **Step 1 — Master the Core Definitions:** Clearly write down every [[def:Given value]] and geometric/algebraic property before starting calculations.\n- **Step 2 — Apply Standard Theorems & Identities:** Quote the ==exact theorem or algebraic rule== in brackets on the right side of your steps (examiners award marks for reasons!).\n- **Step 3 — 4-Step Numerical Format:**\n  1. **Given:** List known values with units.\n  2. **Formula / Theorem:** State the exact rule used.\n  3. **Substitution:** Substitute values cleanly line-by-line.\n  4. **Final Answer:** Box the final result with proper units.",
+                    diagrams: [
+                        { title: "4-Step Maths Answer Blueprint", steps: ["1. Write Given Data", "2. State Formula/Theorem", "3. Show Clean Steps", "4. Box Final Answer"], caption: "Never skip writing the theorem reason in brackets—it carries 0.5 to 1 mark!" },
+                        { title: "Revision Priority Order", steps: ["Key Definitions", "NCERT/SCERT Examples", "Exercise Proofs", "Previous Exam Sums"], caption: "80% of school exam questions are directly modeled on textbook worked examples!" }
+                    ],
+                    mustKnow: `- [[gloss:Axiom / Postulate]]: A basic mathematical statement accepted as true without proof.\n- [[gloss:Theorem]]: A mathematical statement that must be proved using logical deduction.\n- [[gloss:Verification]]: Substituting your final answer back into the original equation to confirm accuracy.\n- [[gloss:Units]]: Always write square units (cm²) for area and cubic units (cm³) for volume.`,
+                    examTraps: "- **Trap 1 (Missing Reasons in Geometry/Algebra):** Writing the final value without stating *which theorem or identity* was used costs easy marks.\n- **Trap 2 (Sign Errors):** Be extra careful when expanding brackets with a minus sign outside, e.g., `-(a - b) = -a + b`.",
+                    quizQuestions: [
+                        `Write the 4 mandatory steps you should follow to score full marks in a "${chapterName}" problem.`,
+                        `Why is stating the theorem or identity in brackets important in Class 9 Maths exams?`,
+                        `What is the most common sign or unit mistake students make in "${chapterName}"?`
+                    ],
+                    quizSolutions: [
+                        "1. Write Given data, 2. State the Formula/Theorem, 3. Show clear step-by-step substitution, 4. Box the final answer with proper units.",
+                        "Examiners award step-marking specifically for justifying each logical step with the proper theorem or identity.",
+                        "Forgetting sign changes when opening negative brackets, or mixing up linear, square (cm²), and cubic (cm³) units."
+                    ]
+                };
+            }
+
+            return {
+                chapterTitle: chapterName,
+                board,
+                subject,
+                readingSection,
+                bigPicture: `Alright bro, ==${chapterName} (${readingSection})== in Class 9 ${subject} (${board}) breaks down ==how core principles work in real Indian contexts==! By focusing on ==key definitions, cause-and-effect relationships, and structured points==, you can easily turn this chapter into a full-marks topic. Let's lock in the ==highlighted main points, definitions, and exam traps== right now!`,
+                coreConcepts: `- **Core Foundation:** [[def:${chapterName}]] explains the ==fundamental rules, processes, and real-world impact== covered in ${readingSection}.\n- **How to Structure 3-Mark & 5-Mark Answers:**\n  1. **Definition First:** Start with a crisp, textbook-accurate definition.\n  2. **3 Bullet Points with Subheadings:** Explain the ==causes, mechanism, or features== clearly.\n  3. **Indian Real-Life Example:** Connect the concept to an everyday Indian example for bonus clarity.\n- **Active Recall Tip:** Cover the notes and try explaining ==${chapterName}== aloud in your own words in 60 seconds!`,
+                diagrams: [
+                    { title: `${chapterName} Overview`, steps: ["Core Definition", "Key Principles / Causes", "Mechanism / Process", "Real-World Impact"], caption: "Use underlined subheadings for every bullet point in 5-mark answers!" },
+                    { title: "Full-Marks Answer Flow", steps: ["1-Line Definition", "3 Explained Points", "Neat Labelled Sketch", "Concluding Summary"], caption: "Adding a neat pencil diagram boosts presentation and clarity!" }
+                ],
+                mustKnow: `- [[gloss:Core Principle]]: The main rule or law governing ==${chapterName}==.\n- [[gloss:Cause & Effect]]: How one change directly triggers a measurable outcome.\n- [[gloss:SI / Standard Units]]: Always include accurate units, dates, or technical terms from your ${board} textbook.\n- [[gloss:Key Difference Table]]: Always draw a 2-column table when asked to 'Differentiate between' two concepts.`,
+                examTraps: `- **Trap 1 (Long Paragraphs):** Never write a giant wall of text—examiners prefer ==numbered points with underlined keywords==.\n- **Trap 2 (Missing Keywords):** Always include the exact technical terms highlighted in blue and green above!`,
+                quizQuestions: [
+                    `Define the core idea of "${chapterName}" in 2 clear sentences.`,
+                    `List 3 key points or features you would include in a 3-mark answer from "${chapterName}".`,
+                    `How should you present a 'Differentiate between' question in your Class 9 exam?`
+                ],
+                quizSolutions: [
+                    `"${chapterName}" explains the fundamental principles, processes, and real-world applications of this topic in Class 9 ${subject}.`,
+                    "1. Clear textbook definition, 2. Three distinct points with underlined subheadings, and 3. A relevant real-life example or diagram.",
+                    "Draw a neat 2-column table comparing both concepts point-by-point on the same basis (e.g., definition, structure, example)."
+                ]
+            };
+        }
+
+        // ==========================================
+        // LESSON GENERATION & RENDERING
+        // ==========================================
+        async function callOptionalGemini(promptText) {
+            const apiKey = getActiveApiKey();
+            if (!apiKey || apiKey.length < 8) return null;
+            const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview"];
+            for (const model of models) {
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: promptText }] }]
+                        })
+                    });
+                    if (!res.ok) continue;
+                    const json = await res.json();
+                    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text && text.trim()) return text.trim();
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function buildDiagramSvgFromNodes(diag) {
+            const title = (diag.title || "Concept Map").slice(0, 38);
+            const steps = Array.isArray(diag.steps) && diag.steps.length ? diag.steps.slice(0, 4) : ["Key Concept", "Process / Rule", "Exam Result"];
+            const colors = ["#e0e7ff", "#dcfce7", "#fef3c7", "#fce7f3"];
+            const strokes = ["#4f46e5", "#16a34a", "#d97706", "#db2777"];
+            const boxW = Math.floor(380 / steps.length) - 10;
+            let boxes = "";
+            steps.forEach((step, i) => {
+                const x = 18 + i * (boxW + 12);
+                const label = String(step).slice(0, 22);
+                boxes += `
+                    <rect x="${x}" y="72" width="${boxW}" height="82" rx="12" fill="${colors[i % 4]}" stroke="${strokes[i % 4]}" stroke-width="2"/>
+                    <text x="${x + boxW / 2}" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#0f172a">${escapeHtml(label)}</text>
+                    <text x="${x + boxW / 2}" y="130" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#475569">Step ${i + 1}</text>
+                `;
+                if (i < steps.length - 1) {
+                    const ax = x + boxW + 2;
+                    boxes += `<path d="M${ax} 113 L${ax + 8} 113" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>`;
+                }
+            });
+            return `<svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+                <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/></marker></defs>
+                <rect x="4" y="4" width="412" height="192" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <text x="210" y="36" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#1e293b">${escapeHtml(title)}</text>
+                ${boxes}
+            </svg>`;
+        }
+
+        async function generateLesson(correctionNote = "") {
+            const chapterName = chapterInput.value.trim();
+            const readingSection = readingSectionSelect.value || "Full Unit / Complete Chapter";
+            const actualSubject = selectedSubject === "Other" ? (customSubjectInput.value.trim() || "Telugu / Class 9 Subject") : selectedSubject;
+
+            if (!chapterName) {
+                showToast("Pick or type a chapter name first, bro!", "error");
+                chapterInput.focus();
+                return;
+            }
+
+            if (getCasualChatReply(chapterName)) {
+                showToast("Haha hey bro! 👋 Pick a real chapter below to study!", "info");
+                return;
+            }
+
+            if (typeof correctionNote === "string" && correctionNote.trim()) customCorrectionContext = correctionNote.trim();
+            else if (typeof correctionNote !== "string") customCorrectionContext = "";
+
+            const cacheKey = `${selectedBoard}|${actualSubject}|${chapterName}|${readingSection}|${customCorrectionContext}`;
+            if (lessonCache.has(cacheKey)) {
+                currentLessonData = lessonCache.get(cacheKey);
+                renderLesson(currentLessonData);
+                showToast("Lesson loaded!", "success");
+                return;
+            }
+
+            stopAiReader(true);
+            explainBtn.disabled = true;
+            lessonContainer.classList.add("hidden");
+            fixErrorDrawer.classList.add("hidden");
+            eli10Drawer.classList.add("hidden");
+            aiFeedbackBox.classList.add("hidden");
+            loadingTitle.textContent = `Preparing "${chapterName}"...`;
+            loadingSection.classList.remove("hidden");
+
+            let lessonData = buildDynamicLesson(selectedBoard, actualSubject, chapterName, readingSection);
+
+            const apiKey = getActiveApiKey();
+            if (apiKey && apiKey.length > 8) {
+                const prompt = `You are a friendly Indian Class 9 tutor (${selectedBoard}). Explain "${chapterName}" [${readingSection}] in "${actualSubject}". ${customCorrectionContext ? `Apply this focus: ${customCorrectionContext}.` : ""}
+Return ONLY valid JSON with keys: chapterTitle, bigPicture, coreConcepts, diagrams (array of 2 objects with title, steps array of 4 short strings, caption), mustKnow, examTraps, quizQuestions (array of 3 strings), quizSolutions (array of 3 strings).
+Use ==text== for main points, [[def:text]] for definitions, and [[gloss:text]] for glossary/formulas.`;
+                const raw = await callOptionalGemini(prompt);
+                if (raw) {
+                    try {
+                        const parsed = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
+                        if (parsed && parsed.bigPicture && parsed.coreConcepts) {
+                            lessonData = { ...lessonData, ...parsed, board: selectedBoard, subject: actualSubject, chapterName, readingSection };
+                        }
+                    } catch (e) {}
+                }
+            } else if (customCorrectionContext) {
+                lessonData.bigPicture += `\n\n**Custom Focus (${customCorrectionContext}):** ==Make sure to revise key formulas, definitions, and textbook examples related to ${customCorrectionContext}!==`;
+            }
+
+            currentLessonData = lessonData;
+            lessonCache.set(cacheKey, currentLessonData);
+            loadingSection.classList.add("hidden");
+            explainBtn.disabled = false;
+            renderLesson(currentLessonData);
+            showToast("Lesson ready, bro! 🎉", "success");
+        }
+
+        function renderLesson(data) {
+            badgeSubject.textContent = data.subject;
+            badgeBoard.textContent = `Class 9 ${data.board || selectedBoard}`;
+            badgeSection.textContent = data.readingSection || "Full Unit / Chapter";
+            lessonHeaderTitle.textContent = data.chapterTitle || data.chapterName;
+            doubtContextBadge.textContent = `Context: ${data.subject} • ${data.chapterTitle || data.chapterName}`;
+
+            const isLang = /english|hindi|telugu|sanskrit|lang/i.test(data.subject || "");
+            mustKnowHeading.textContent = isLang ? "3. Complete Chapter Glossary & Literary Devices" : "3. Key Definitions, Formulas & Glossary";
+            mustKnowSubheading.textContent = isLang ? "Highlighted word meanings & devices" : "Color-coded terms, units & shortcuts";
+
+            bigPictureContent.innerHTML = formatHighlightedMarkdown(data.bigPicture || "");
+            coreConceptsContent.innerHTML = formatHighlightedMarkdown(data.coreConcepts || "");
+            mustKnowContent.innerHTML = formatHighlightedMarkdown(data.mustKnow || "");
+            examTrapsContent.innerHTML = formatHighlightedMarkdown(data.examTraps || "");
+
+            diagramsGrid.innerHTML = "";
+            const diagrams = Array.isArray(data.diagrams) ? data.diagrams : [];
+            diagrams.forEach((diag, idx) => {
+                const cleanSvg = buildDiagramSvgFromNodes(diag);
+                const card = document.createElement("div");
+                card.className = "rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between space-y-2.5";
+                card.innerHTML = `
+                    <span class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-lg bg-sky-600 text-white text-[11px] flex items-center justify-center">${idx + 1}</span>
+                        ${escapeHtml(diag.title || "Concept Map")}
+                    </span>
+                    <div class="w-full bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center overflow-hidden min-h-[180px] [&>svg]:w-full [&>svg]:h-auto">
+                        ${cleanSvg}
+                    </div>
+                    <p class="text-xs text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-100">
+                        <strong class="text-sky-800">Exam Tip:</strong> ${escapeHtml(diag.caption || "Draw neatly with a pencil.")}
+                    </p>
+                `;
+                diagramsGrid.appendChild(card);
+            });
+
+            quizQuestionsContainer.innerHTML = "";
+            const questions = (Array.isArray(data.quizQuestions) ? data.quizQuestions : []).slice(0, 3);
+            questions.forEach((qText, idx) => {
+                const qCard = document.createElement("div");
+                qCard.className = "p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2";
+                qCard.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="w-6 h-6 rounded-full bg-violet-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">Q${idx + 1}</span>
+                        <div class="text-sm font-semibold text-slate-800">${formatHighlightedMarkdown(qText)}</div>
+                    </div>
+                    <textarea id="studentAnswer_${idx}" rows="2" placeholder="Type your answer for Q${idx + 1}..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-violet-500 outline-none text-sm bg-white"></textarea>
+                `;
+                quizQuestionsContainer.appendChild(qCard);
+            });
+
+            const solutions = (Array.isArray(data.quizSolutions) ? data.quizSolutions : []).slice(0, 3);
+            modelSolutionsContent.innerHTML = formatHighlightedMarkdown(solutions.map((s, i) => `**Q${i + 1} Solution:** ${s}`).join("\n\n"));
+            modelSolutionsBox.classList.add("hidden");
+            lessonContainer.classList.remove("hidden");
+            setActiveAppNav("lessonContainer");
+            lessonContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // ==========================================
+        // SYLLABUS UI & INTERACTIONS
+        // ==========================================
+        function updateUnitReadingsBar(chapterStr) {
+            unitReadingsButtons.innerHTML = "";
+            const parenMatch = chapterStr.match(/\(([^)]+)\)/);
+            const options = [{ label: "📖 Full Unit / Chapter", value: "Full Unit / Complete Chapter" }];
+
+            if (parenMatch && parenMatch[1].includes("/")) {
+                const parts = parenMatch[1].split("/").map(s => s.trim());
+                const labels = ["A-Reading", "B-Reading", "C-Reading", "D-Reading"];
+                parts.forEach((p, i) => {
+                    const tag = labels[i] || `Reading ${i + 1}`;
+                    options.push({ label: `${tag}: ${p}`, value: `${tag}: ${p}` });
+                });
+            } else if (/english|telugu|hindi|sanskrit/i.test(selectedSubject)) {
+                options.push(
+                    { label: "🅰️ A-Reading (Main Lesson)", value: "A-Reading (Main Lesson)" },
+                    { label: "🅱️ B-Reading (Poem / 2nd)", value: "B-Reading (Poem / Second Reading)" },
+                    { label: "©️ C-Reading (Extensive)", value: "C-Reading (Extensive Reading)" }
+                );
+            } else {
+                options.push(
+                    { label: "1️⃣ Part 1: Intro & Basics", value: "Part 1: Introduction & Basic Concepts" },
+                    { label: "2️⃣ Part 2: Core Laws & Proofs", value: "Part 2: Core Laws, Theorems & Derivations" },
+                    { label: "3️⃣ Part 3: Exercises & Numericals", value: "Part 3: Textbook Exercises & Numericals" }
+                );
+            }
+
+            readingSectionSelect.innerHTML = "";
+            options.forEach(opt => {
+                const o = document.createElement("option");
+                o.value = opt.value;
+                o.textContent = opt.label;
+                readingSectionSelect.appendChild(o);
+
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "app-tap text-xs px-2.5 py-1 rounded-xl bg-white hover:bg-indigo-600 text-indigo-800 hover:text-white border border-indigo-200 font-semibold transition-colors cursor-pointer";
+                chip.textContent = opt.label;
+                chip.addEventListener("click", () => {
+                    readingSectionSelect.value = opt.value;
+                    generateLesson();
+                });
+                unitReadingsButtons.appendChild(chip);
+            });
+            unitReadingsBar.classList.remove("hidden");
+        }
+
+        function renderSuggestions(subject) {
+            const boardSyllabus = syllabusData[selectedBoard] || syllabusData["CBSE (NCERT)"];
+            const subjectSections = boardSyllabus[subject] || boardSyllabus["Science"];
+            syllabusHeading.textContent = `${selectedBoard} • Class 9 ${subject}:`;
+            chapterSuggestions.innerHTML = "";
+
+            Object.entries(subjectSections).forEach(([bookName, chapters]) => {
+                const sectionDiv = document.createElement("div");
+                sectionDiv.className = "space-y-1.5";
+                const bookLabel = document.createElement("div");
+                bookLabel.className = "text-[11px] font-bold text-slate-500 uppercase tracking-wide";
+                bookLabel.textContent = bookName;
+                sectionDiv.appendChild(bookLabel);
+
+                const chipsWrap = document.createElement("div");
+                chipsWrap.className = "flex flex-wrap gap-1.5";
+                chapters.forEach(chap => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "app-tap text-left text-xs px-2.5 py-1.5 rounded-xl bg-white hover:bg-indigo-600 text-slate-700 hover:text-white border border-slate-200 hover:border-indigo-600 transition-colors cursor-pointer";
+                    btn.textContent = chap;
+                    btn.addEventListener("click", () => {
+                        chapterInput.value = chap;
+                        updateUnitReadingsBar(chap);
+                        generateLesson();
+                    });
+                    chipsWrap.appendChild(btn);
+                });
+                sectionDiv.appendChild(chipsWrap);
+                chapterSuggestions.appendChild(sectionDiv);
+            });
+        }
+
+        boardBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                boardBtns.forEach(b => {
+                    b.classList.remove("bg-white", "text-indigo-700", "shadow-sm", "font-bold");
+                    b.classList.add("text-slate-600", "font-semibold");
+                });
+                btn.classList.remove("text-slate-600", "font-semibold");
+                btn.classList.add("bg-white", "text-indigo-700", "shadow-sm", "font-bold");
+                selectedBoard = btn.dataset.board;
+                renderSuggestions(selectedSubject);
+            });
+        });
+
+        subjectBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                subjectBtns.forEach(b => {
+                    b.classList.remove("bg-indigo-600", "text-white", "border-indigo-600", "shadow-sm");
+                    b.classList.add("bg-white", "text-slate-700", "border-slate-200");
+                });
+                btn.classList.remove("bg-white", "text-slate-700", "border-slate-200");
+                btn.classList.add("bg-indigo-600", "text-white", "border-indigo-600", "shadow-sm");
+                selectedSubject = btn.dataset.subject;
+                if (selectedSubject === "Other") {
+                    customSubjectContainer.classList.remove("hidden");
+                    customSubjectInput.focus();
+                } else {
+                    customSubjectContainer.classList.add("hidden");
+                }
+                renderSuggestions(selectedSubject);
+            });
+        });
+
+        // Quiz Evaluation & Simpler Analogy
+        async function evaluateStudentAnswers() {
+            if (!currentLessonData) return;
+            const questions = currentLessonData.quizQuestions.slice(0, 3);
+            const answers = questions.map((_, i) => (document.getElementById(`studentAnswer_${i}`)?.value || "").trim());
+            if (answers.every(a => !a)) {
+                showToast("Write an answer first or tap 'Reveal Model Solutions'!", "info");
+                return;
+            }
+            const answeredCount = answers.filter(Boolean).length;
+            aiFeedbackContent.innerHTML = formatHighlightedMarkdown(
+                `Nice effort, bro! You attempted **${answeredCount} out of 3** questions. Compare your points with the **Official Model Solutions** below—make sure you included the ==highlighted keywords and units==!`
+            );
+            aiFeedbackBox.classList.remove("hidden");
+            modelSolutionsBox.classList.remove("hidden");
+        }
+
+        async function explainLikeTen() {
+            if (!currentLessonData) return;
+            const chap = currentLessonData.chapterTitle || currentLessonData.chapterName;
+            let simpleText = `- Imagine ==${chap}== like playing gully cricket with your friends: every player has a clear role and rule!\n- **Rule 1:** Start with the ==basic definition== before jumping into big formulas.\n- **Rule 2:** Connect every concept to something you see every day—like a ceiling fan, a cold matka, or a moving bus!`;
+            const live = await callOptionalGemini(`Explain Class 9 "${chap}" (${currentLessonData.subject}) in 3 fun, super-simple Indian analogies for a student.`);
+            if (live) simpleText = live;
+            eli10Content.innerHTML = formatHighlightedMarkdown(simpleText);
+            eli10Drawer.classList.remove("hidden");
+        }
+
+        function copyLessonNotes() {
+            if (!currentLessonData) return;
+            const text = `${currentLessonData.chapterTitle} (${currentLessonData.subject})\n\n1. BIG PICTURE:\n${cleanTextForSpeech(currentLessonData.bigPicture)}\n\n2. CORE CONCEPTS:\n${cleanTextForSpeech(currentLessonData.coreConcepts)}\n\n3. DEFINITIONS & GLOSSARY:\n${cleanTextForSpeech(currentLessonData.mustKnow)}\n\n4. EXAM TRAPS:\n${cleanTextForSpeech(currentLessonData.examTraps)}`;
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("Notes copied to clipboard! 📋", "success");
+        }
+
+        // ==========================================
+        // ASK A DOUBT (CHAT + VOICE)
+        // ==========================================
+        async function buildSmartDoubtReply(question) {
+            const casual = getCasualChatReply(question);
+            if (casual) return casual;
+
+            const ctx = currentLessonData
+                ? `Current Chapter: ${currentLessonData.chapterTitle} (${currentLessonData.subject}, ${currentLessonData.board}).`
+                : `Class 9 (${selectedBoard}, ${selectedSubject}).`;
+
+            const liveReply = await callOptionalGemini(
+                `You are a friendly Indian Class 9 senior study buddy. ${ctx}\nStudent asks: "${question}"\nReply warmly, concisely, and clearly using bullet points and ==highlight== tags for key points.`
+            );
+            if (liveReply) return liveReply;
+
+            const qLower = question.toLowerCase();
+            if (qLower.includes("extra") && qLower.includes("question")) {
+                const topic = currentLessonData ? currentLessonData.chapterTitle : `Class 9 ${selectedSubject}`;
+                return `Got you, bro! Here are **2 exam-style questions** from **${topic}**:\n\n1. **2-Mark Question:** Define the ==two most important terms== from ${topic} and give one everyday Indian example for each.\n2. **3-Mark Reasoning Question:** Explain ==why step-by-step units and diagrams== matter when solving application questions in ${topic}.`;
+            }
+            if (qLower.includes("revision") || qLower.includes("summary")) {
+                if (currentLessonData) {
+                    return `Here's your **60-second quick revision** for **${currentLessonData.chapterTitle}**:\n\n${currentLessonData.bigPicture}\n\n**Top Trap to Avoid:**\n${currentLessonData.examTraps}`;
+                }
+            }
+            if (qLower.includes("indian example") || qLower.includes("hardest")) {
+                const topic = currentLessonData ? currentLessonData.chapterTitle : selectedSubject;
+                return `Think of **${topic}** like riding a bus in Hyderabad or Delhi, bro! 🚌\n\n- When the bus speeds up or turns a sharp corner, you immediately feel the ==change in state or motion==.\n- In your exam, write the ==textbook definition first==, then add this everyday example in 1 line for full clarity!`;
+            }
+
+            const topicLabel = currentLessonData ? `**${currentLessonData.chapterTitle}**` : `**Class 9 ${selectedSubject}**`;
+            return `Good question, bro! Regarding **"${question}"** in ${topicLabel}:\n\n- **Core Rule:** Break the problem into ==Given values, Definition/Formula, and Final Answer==.\n- **Exam Tip:** Always underline ==key technical terms== and double-check units (m/s, K, cm²) before finishing your answer!`;
+        }
+
+        async function submitDoubt(customQ = "") {
+            const question = (typeof customQ === "string" && customQ.trim()) ? customQ.trim() : doubtInput.value.trim();
+            if (!question) {
+                showToast("Say hi or type your doubt first, bro!", "info");
+                doubtInput.focus();
+                return;
+            }
+
+            doubtInput.value = "";
+            askDoubtBtn.disabled = true;
+
+            const userBubble = document.createElement("div");
+            userBubble.className = "rounded-2xl bg-teal-600 text-white p-3 text-sm ml-auto max-w-[85%] shadow-sm";
+            userBubble.innerHTML = `<div class="text-[10px] font-bold uppercase text-teal-100 mb-0.5">You</div><div>${escapeHtml(question)}</div>`;
+            doubtHistoryContainer.appendChild(userBubble);
+
+            const typingBubble = document.createElement("div");
+            typingBubble.className = "rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-500 max-w-[90%]";
+            typingBubble.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5 text-teal-600"></i> Thinking...`;
+            doubtHistoryContainer.appendChild(typingBubble);
+            doubtHistoryContainer.scrollTop = doubtHistoryContainer.scrollHeight;
+
+            const answerMd = await buildSmartDoubtReply(question);
+
+            typingBubble.className = "rounded-2xl bg-teal-50/70 border border-teal-200 p-3.5 text-sm max-w-[94%] space-y-2 shadow-sm";
+            typingBubble.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-teal-900"><i class="fa-solid fa-graduation-cap mr-1"></i> Class 9 Buddy</span>
+                    <button type="button" class="doubt-speak-btn app-tap text-xs font-semibold px-2.5 py-1 rounded-xl bg-white hover:bg-teal-100 text-teal-800 border border-teal-200 flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-volume-high text-teal-600"></i> Listen
+                    </button>
+                </div>
+                <div class="prose-custom text-sm">${formatHighlightedMarkdown(answerMd)}</div>
+            `;
+
+            const listenBtn = typingBubble.querySelector(".doubt-speak-btn");
+            if (listenBtn) {
+                listenBtn.addEventListener("click", () => speakSmoothText(answerMd, listenBtn));
+            }
+
+            if (autoSpeakDoubtToggle && autoSpeakDoubtToggle.checked) {
+                speakSmoothText(answerMd, listenBtn);
+            }
+
+            doubtHistoryContainer.scrollTop = doubtHistoryContainer.scrollHeight;
+            askDoubtBtn.disabled = false;
+        }
+
+        // ==========================================
+        // WIRE UP ALL BUTTON LISTENERS SAFELY
+        // ==========================================
+        explainBtn.addEventListener("click", () => generateLesson(""));
+        chapterInput.addEventListener("keydown", e => { if (e.key === "Enter") generateLesson(""); });
+
+        askDoubtBtn.addEventListener("click", () => submitDoubt(""));
+        doubtInput.addEventListener("keydown", e => { if (e.key === "Enter") submitDoubt(""); });
+        quickDoubtChips.forEach(c => c.addEventListener("click", () => submitDoubt(c.textContent.trim())));
+        clearDoubtsBtn.addEventListener("click", () => {
+            stopAiReader(true);
+            doubtHistoryContainer.innerHTML = `<div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600">Chat cleared, bro! Say hi or ask your next Class 9 doubt below 👋</div>`;
+        });
+
+        fixErrorBtn.addEventListener("click", () => fixErrorDrawer.classList.toggle("hidden"));
+        closeFixDrawerBtn.addEventListener("click", () => fixErrorDrawer.classList.add("hidden"));
+        applyCorrectionBtn.addEventListener("click", () => {
+            const note = correctionNoteInput.value.trim();
+            if (!note) return showToast("Type what you want to focus on first!", "info");
+            generateLesson(note);
+        });
+
+        checkAnswersBtn.addEventListener("click", evaluateStudentAnswers);
+        revealSolutionsBtn.addEventListener("click", () => modelSolutionsBox.classList.remove("hidden"));
+        eli10Btn.addEventListener("click", explainLikeTen);
+        copyNotesBtn.addEventListener("click", copyLessonNotes);
+
+        toggleReaderBtn.addEventListener("click", () => {
+            aiReaderBar.classList.toggle("hidden");
+            if (!aiReaderBar.classList.contains("hidden") && !readerState.speaking) {
+                startAiReader();
+            }
+        });
+        readerPlayPauseBtn.addEventListener("click", startAiReader);
+        readerStopBtn.addEventListener("click", () => stopAiReader(false));
+        readerPartSelect.addEventListener("change", () => {
+            if (readerState.speaking) startAiReader();
+        });
+        readerRateSelect.addEventListener("change", () => {
+            if (readerState.speaking) {
+                const script = getReaderScriptByPart(readerPartSelect.value);
+                speakSmoothText(script);
+            }
+        });
+        readerVoiceSelect.addEventListener("change", () => {
+            if (readerState.speaking) {
+                const script = getReaderScriptByPart(readerPartSelect.value);
+                speakSmoothText(script);
+            }
+        });
+
+        document.querySelectorAll(".section-speak-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (!currentLessonData) return showToast("Open a chapter first, bro!", "info");
+                const part = btn.dataset.speakPart;
+                readerPartSelect.value = part;
+                aiReaderBar.classList.remove("hidden");
+                speakSmoothText(getReaderScriptByPart(part), btn);
+            });
+        });
+
+        // Tiny haptic tick on taps (Android), like a native app
+        document.addEventListener("click", (e) => {
+            if (e.target.closest("button") && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+        });
+
+        // Initial Boot
+        refreshApiKeyUi();
+        renderSuggestions("Science");
+    </script>
+</body>
+</html>
